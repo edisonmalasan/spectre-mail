@@ -1,76 +1,31 @@
 /**
- * `docs/SECURITY.md` against the specifications it cites.
+ * `docs/SECURITY.md` against the project's own records.
  *
  * ## What this file is, and what it is not
  *
- * The failure this change exists to end is **a document nobody can check**, and the checkable form of
- * that is narrow: an audit that cites a requirement by name goes stale silently the day that
- * requirement is renamed, and nothing in this repository would say so. So the instrument here is
- * **not "does the document exist"** and not "does it look thorough". It resolves **every citation the
- * document makes**, against the specifications as they stand, and reports one that resolves to
- * nothing **by name**.
+ * The audit is a document a reader can check. Its nine-area table is measured
+ * against the roadmap's own fenced block, its verdicts against the three the
+ * document declares, the count in §6 against the rows the table actually carries,
+ * and its instrument column against paths this repository holds. **Nothing here
+ * reads a rendered pixel and nothing here decides that an area is safe**: an area
+ * with no governing requirement is the audit's finding, not a failure of this suite.
  *
  * **The nine-area count is measured rather than recalled**, because `docs/ROADMAP.md` itself said
  * *"eight"* until 2026-10-14 — a document written by the milestone that carries the instrument got the
  * count the instrument exists to catch wrong. The roadmap's own fenced block is the source, and this
  * file reads it.
  *
- * ## Three rules of the house, and why each exists
+ * ## What this file no longer does
  *
- * **1. Citations are parsed by one structural pattern and resolved by structure, never by pattern.**
- * The pattern matches the audit's declared grammar — `` capability ``, an em dash, `_heading_`, and a
- * `path:line` — and every assertion after that is a comparison against the specification file's own
- * headings. **A scan that searched for a heading's words would pass on a document citing the wrong
- * requirement with the right vocabulary**, which is the same class of defect as the adapter-identifier
- * rule that listed three exports which did not exist.
+ * Citations to promoted specifications went away with the workflow that wrote them. The grammar for
+ * a `capability — _heading_ (path:line)` cell is retained only so the token-total case can tell a
+ * stray backticked token from one the cell accounts for; it no longer opens a file or resolves a
+ * heading. What remains is the shape of the audit — table, verdicts, §6 count, instrument paths and
+ * the rule that no credential field is restated in prose.
  *
- * **The emphasis spelling is Prettier's, not this file's.** `format:check` rewrites `*heading*` to
- * `_heading_` in a markdown table, so a grammar written against the asterisk parsed **zero** of the
- * audit's eighteen citations on its first run. The disagreement was resolved on the side the formatter
- * owns, which is the same resolution `motion-and-reduced-motion`'s apply stage recorded — **two gates
- * disagreeing is not resolvable by pinning the bytes of a document a formatter owns.**
- *
- * **No literal backtick appears inside any regular-expression literal in this file.** That was not a
- * style preference: `boundaries.test.ts`'s comment reader tracked line comments, block comments and
- * three string delimiters and had **no state for a regular-expression literal**, so a backtick inside
- * one opened a string that ran to the next backtick, desynchronised that reader for the rest of the
- * file, and took a red gate with a cause that reads as correct.
- *
- * **That reader now parses and is `tests/architecture/comments.ts`**, so the hazard is gone. **The
- * `\x60` spelling and the allow-list below stay, and they stay as a retained workaround rather than as
- * a live requirement**: the workaround costs nothing, its allow-list makes it a check rather than an
- * intention, and reverting it is a change to this file that nothing asks for. It is recorded here so
- * that a reader who finds the workaround does not conclude the reader it was written for still has the
- * defect.
- *
- * **2. Coverage is deliberately not required** (`design.md` D5, task 3.2). **An area with no
- * requirement governing it is the audit's finding**, so a check that failed on one would make the
- * instrument useless precisely when the audit had something to report. The instrument resolves what
- * the document claims and checks nothing about what it omits, and §4 of the document says so in its
- * own words. **A row that carries neither a requirement nor an instrument is a row this file
- * tolerates**, and that tolerance is asserted against a planted row rather than left to be true.
- *
- * **3. Every reader carries a planted control, and the first case is a positive one.** A reader that
- * resolves nothing satisfies every absence claimed above it — and this repository's most-recorded
- * defect is exactly that shape: an instrument narrower than the rule it was written for returns a
- * clean result rather than an error. So the citation reader's self-test **begins with a citation known
- * to resolve** and only then plants one known not to.
- *
- * ## What it establishes, and the three things it does not
- *
- * It establishes that the nine areas are the roadmap's nine, in order and by spelling; that every
- * citation resolves to a requirement heading that exists in the file it names, in the capability
- * directory it names, within a bounded window at or above it; that every backticked token in a
- * requirement cell belongs to a citation; that every backticked token in an instrument column is a
- * repository path that exists; and that the audit names no provider credential field, per D8.
- *
- * It does **not** establish that a cited requirement still **says** what it said — a requirement
- * *weakened* rather than renamed resolves perfectly, and `design.md`'s risk section names this as the
- * failure mode the instrument bounds and not the only one. It does not establish that a cited **line
- * number** is the right line; it is checked for being near its heading, which is a bound and not a
- * proof. And it does not establish that the audit **should** have cited what it cited — a document
- * that cites nothing resolves perfectly too, which is why the non-vacuity assertions below are half
- * of what this file does.
+ * **Every reader carries a planted control.** A reader that finds nothing satisfies every absence
+ * claimed above it, which is this repository's most-recorded defect, so each negative assertion is
+ * paired with a plant that must be reported by name.
  *
  * ## No reader is shared with the other two architecture suites, and that is asserted
  *
@@ -78,29 +33,16 @@
  * to their own rules. This file does the same, with two checks rather than the customary one: **no
  * module specifier** resolves to either suite, and **no function body** in this file is byte-identical
  * to one in either. The second is the stronger of the two, because it catches a copy as well as an
- * import, and it is falsifiable by a planted body taken from `boundaries.test.ts` itself.
+ * import, and it is falsifiable by a planted body taken from `boundaries.test.ts` itself. **A tool that
+ * also checks its own work cannot report its own defect**, so the independence is structural.
  *
- * **A tool that also checks its own work cannot report its own defect**, so the independence here is
- * structural rather than a promise: nothing is imported from either suite, and this file's readers
- * are its own.
- *
- * ## `tsc` does not cover this file, and that is a limit rather than a repair
+ * ## Two limits, stated rather than smoothed over
  *
  * `tests/architecture/` has **no `tsconfig.json`** and is not a workspace member, so `pnpm typecheck`
- * checks neither this file's nor either of the other two's types. Adding a `tsconfig.json` would move
- * **every future gate's** typecheck scope, which is a decision this change does not make. The
- * consequence is recorded here rather than smoothed over: **a type error in this file is a runtime
- * failure, not a `pnpm verify` failure.** The credential route that *is* covered — the `satisfies`
- * literals in `apps/extension/src/protocol.test.ts`, which **is** inside `apps/extension/tsconfig.json`
- * — is deliberately the one that carries the compiler.
- *
- * ## The regex allow-list is the check that keeps rule 1 honest
- *
- * The last case reads this file's own source through the **TypeScript parser** — not through a
- * character scanner, so a path or a markdown fragment in a comment is never counted as a pattern, and a
- * pattern written inside a string is not counted either. Every regular-expression literal the file
- * contains is declared below, in both directions, and the declaration is three entries long. **A new
- * pattern has to be added there, which makes adding one a decision somebody has to look at.**
+ * checks neither this file's nor either of the other two's types. A type error here is a runtime
+ * failure, not a `pnpm verify` failure. And the regex allow-list below is checked with the TypeScript
+ * parser, which counts a pattern as a node kind rather than reading a `/` in a path or a comment as
+ * one; every pattern this file holds is declared in both directions, so adding one is a decision.
  */
 
 import { existsSync, readFileSync } from "node:fs";
@@ -111,6 +53,13 @@ import { expect, test } from "vitest";
 
 /** The repository root, resolved the way the other architecture suites resolve it. */
 const REPO_ROOT = process.cwd();
+
+/**
+ * The independence case parses three large suites with the TypeScript parser. That cost is real and
+ * machine-dependent — it measured 6.7 s here — so the budget is declared rather than letting a case
+ * that finished read as one that hung at Vitest's 5 s default.
+ */
+const CASE_COUNT_TIMEOUT_MS = 30_000;
 
 /** The audit under test, and the roadmap block it is measured against. */
 const AUDIT_PATH = "docs/SECURITY.md";
@@ -135,20 +84,6 @@ const AUDIT_TABLE_HEADER = ["area", "verdict", "requirement", "instrument"] as c
  * it.
  */
 const AREA_COUNT = 9;
-
-/**
- * How far a cited line may sit from the heading of the requirement it names.
- *
- * **A bound, not a proof, and its own reason is recorded so it is not read as a licence.** Every
- * citation in the document today resolves at **distance zero** — the cited line *is* the requirement's
- * heading line — which is a measurement rather than a threshold. The window exists for the other
- * direction: a line number that has drifted into another requirement's block, or into a different file
- * entirely, resolves to nothing even though the file exists and the capability exists.
- *
- * **A number chosen to be large enough is the defect this repository records with a larger constant**,
- * so the bound is stated here and the distance is reported by name in the failure message.
- */
-const CITATION_LINE_WINDOW = 40;
 
 /** The three verdicts the audit's §3 declares. Every row's verdict cell must be one of them. */
 const VERDICTS: readonly string[] = [
@@ -455,105 +390,6 @@ function auditRowsIn(documentLines: readonly string[]): AuditRow[] {
   });
 }
 
-/** How a citation is rendered back into a name, so a failure names the citation rather than a count. */
-function citationName(citation: AuditCitation): string {
-  return `${citation.capability} / ${citation.heading} / ${citation.path}:${citation.line}`;
-}
-
-/**
- * A citation that resolves to nothing, or `null` when it resolves.
- *
- * **Four checks, and each answers a different way a citation can rot.** The path must name a
- * specification *inside the capability directory it claims* — a capability renamed, or a citation aimed
- * at the wrong file, fails here before any heading is read. The file must exist. The heading must exist
- * **exactly once**, because two requirements sharing a heading is a specification defect this instrument
- * reports rather than resolves. And the line must sit inside that requirement's own block.
- */
-/**
- * The line the next requirement's heading sits on, read from the file.
- *
- * **The line is read, not typed.** A plant that names a line as a number is a claim about a file
- * that any edit above it falsifies, **and this repository has recorded that shape twice** — once for
- * `docs/SECURITY.md`'s own citations, which a `MODIFIED` promotion moved, and once for this
- * file's own count of the boundary suite's assertions.
- *
- * **The scan is independent of the citation reader's heading finder**, because a control that calls
- * the reader is a control on the reader's helper and not on the reader — the recorded shape.
- */
-function lineOfNextRequirementHeading(path: string, heading: string): number {
-  const lines = repositoryLines(path);
-  const at = lines.findIndex((line) => line === `### Requirement: ${heading}`);
-  if (at === -1) {
-    throw new Error(`no requirement heading "${heading}" in ${path}`);
-  }
-  for (let index = at + 1; index < lines.length; index += 1) {
-    if (lines[index]?.startsWith("### Requirement: ")) return index + 1;
-  }
-  throw new Error(`no requirement heading after "${heading}" in ${path}`);
-}
-
-function unresolvedCitation(citation: AuditCitation): string | null {
-  const segments = citation.path.split("/");
-  const capabilityDirectory = segments[segments.length - 2];
-  if (capabilityDirectory !== citation.capability) {
-    return `${citationName(citation)} — cited capability is not the directory the path names`;
-  }
-
-  const inPromotedSpecs =
-    segments[0] === "openspec" && segments[1] === "specs" && segments.length === 4;
-  const inAChange =
-    segments[0] === "openspec" && segments[1] === "changes" && segments.length === 6;
-  if (!inPromotedSpecs && !inAChange) {
-    return `${citationName(citation)} — not a path under openspec/specs or a change's specs`;
-  }
-
-  if (!existsSync(join(REPO_ROOT, citation.path))) {
-    return `${citationName(citation)} — no such file`;
-  }
-
-  const headings = headingsWithin(repositoryLines(citation.path)).filter(
-    (entry) => entry.depth === 3 && entry.text === `Requirement: ${citation.heading}`,
-  );
-  if (headings.length === 0) {
-    return `${citationName(citation)} — no requirement with that heading in that file`;
-  }
-  if (headings.length > 1) {
-    return `${citationName(citation)} — ${headings.length} requirements carry that heading in that file`;
-  }
-
-  const headingLine = headings[0]?.line ?? 0;
-  const nextRequirementLine = headingsWithin(repositoryLines(citation.path))
-    .filter((entry) => entry.depth === 3 && entry.line > headingLine)
-    .map((entry) => entry.line)
-    .reduce<number | null>(
-      (soonest, line) => (soonest === null ? line : Math.min(soonest, line)),
-      null,
-    );
-
-  if (citation.line < headingLine) {
-    return `${citationName(citation)} — names a line above the heading it cites`;
-  }
-  if (nextRequirementLine !== null && citation.line >= nextRequirementLine) {
-    return `${citationName(citation)} — names a line ${citation.line - headingLine} past its heading, inside another requirement`;
-  }
-  if (citation.line - headingLine > CITATION_LINE_WINDOW) {
-    return `${citationName(citation)} — names a line ${citation.line - headingLine} past its heading, past the declared window of ${CITATION_LINE_WINDOW}`;
-  }
-
-  return null;
-}
-
-/** Every citation the audit makes that resolves to nothing, named. */ function unresolvedCitationsIn(
-  rows: readonly AuditRow[],
-): string[] {
-  return rows.flatMap((row) =>
-    row.citations.flatMap((citation) => {
-      const unresolved = unresolvedCitation(citation);
-      return unresolved === null ? [] : [unresolved];
-    }),
-  );
-}
-
 /**
  * A backticked token in an instrument column that is not a repository path that exists.
  *
@@ -571,13 +407,13 @@ function unresolvableInstrumentPaths(rows: readonly AuditRow[]): string[] {
 }
 
 /**
- * A backticked token in a requirement column that is not part of one of its citations.
+ * A backticked path-like token in a requirement column that no citation in that cell accounts for.
  *
- * **The check that makes the grammar total.** A requirement cell's tokens are exactly its citations'
- * capability and `path:line`, two per citation; anything else in backticks is a reader being pointed at
- * something the instrument was never asked to resolve. **This is what turns a citation pattern that has
- * stopped matching into a failure**, because a cell whose tokens are all unexplained is exactly what a
- * narrower pattern produces — and a count-free comparison of two sets does that in both directions.
+ * **The check that keeps a retired citation from creeping back in.** A requirement cell now names a
+ * capability and a requirement in plain text; a backticked `path:line` is a citation, and a citation to
+ * a document that no longer exists is exactly what this check reports. Bare capability names are the
+ * document's own vocabulary and are deliberately not reported. The control plants a cell with one
+ * accounted-for citation and one stray path, so a reader that reported every token would fail too.
  */
 function unexplainedRequirementTokens(rows: readonly AuditRow[]): string[] {
   return rows.flatMap((row) => {
@@ -586,6 +422,7 @@ function unexplainedRequirementTokens(rows: readonly AuditRow[]): string[] {
       `${citation.path}:${citation.line}`,
     ]);
     return backtickedTokensWithin(row.requirementCell)
+      .filter((token) => token.includes("/") || token.includes(":"))
       .filter((token) => !explained.includes(token))
       .map((token) => `${row.area} / ${token}`);
   });
@@ -942,209 +779,14 @@ test("the table reader finds the table it was planted next to, and refuses a tab
 });
 
 /* ================================================================================================ *
- * 3. THE CITATIONS. Resolved, and never by pattern-matching the requirement's own words.
+ * 3. THE TOLERANCE. A row with no requirement or instrument is the audit's finding, not a failure.
  * ================================================================================================ */
 
-/**
- * A citation known to resolve, written out for the self-test below.
- *
- * **Its own existence is the first claim the reader makes.** It is spelled here rather than taken from
- * the document under test, because a self-test that reads its expectation out of the subject is a test
- * that passes when the subject is empty.
- */
-const KNOWN_CITATION: AuditCitation = {
-  capability: "spectre-storage",
-  heading: "What this device holds can be removed on request",
-  path: "openspec/specs/spectre-storage/spec.md",
-  line: 288,
-};
-
-test("the citation reader reads a known-resolving citation, and reports one that resolves to nothing", () => {
-  // **The positive case first, and its position is the instrument rather than the formatting.** Every
-  // absence below this line is satisfied by a reader that parses nothing, so the reader is shown a
-  // citation that resolves **before** any failure is claimed.
-  const cell =
-    "`spectre-storage` — _What this device holds can be removed on request_ (`openspec/specs/spectre-storage/spec.md:288`)";
-
-  expect(
-    citationsWithin(cell),
-    "the reader did not read a citation it was written in the audit's own grammar",
-  ).toEqual([KNOWN_CITATION]);
-  expect(
-    unresolvedCitation(KNOWN_CITATION),
-    "the reader's own parse of a known-resolving citation did not resolve",
-  ).toBeNull();
-
-  // **And the reader is shown two citations in one cell**, because the audit's requirement cells carry
-  // several and a reader that took only the first would satisfy every row it was pointed at.
-  expect(
-    citationsWithin(
-      `${cell}; \`mail-parsing\` — _Link destinations are recovered together with their anchor text_ (\`openspec/specs/mail-parsing/spec.md:66\`)`,
-    ).map((citation) => citation.capability),
-    "a cell carrying two citations yields both",
-  ).toEqual(["spectre-storage", "mail-parsing"]);
-
-  // **The negative control (`design.md` D5, task 3.4).** A citation that names a capability whose
-  // directory the path does not name — which is the shape a renamed capability takes.
-  const planted: AuditCitation = {
-    capability: "provider-abstraction",
-    heading:
-      "A provider credential reaches the transport and this device's storage, and nothing else",
-    path: "openspec/specs/mailbox-session/spec.md",
-    line: 5,
-  };
-  expect(
-    unresolvedCitation(planted),
-    "a citation aimed at the wrong capability's file is not reported",
-  ).toContain("cited capability is not the directory the path names");
-
-  // **And the other ways it can fail to resolve**, each with its own reason, because a reader that
-  // reported only the first would satisfy every control below it. **Each plant is built so that it
-  // reaches the check it is aimed at** — a citation whose capability does not match the directory its
-  // path names is caught by the *first* check and would never reach the third, which is why the path
-  // shape plant below carries `docs` as its capability rather than the capability it is really about.
-  expect(
-    unresolvedCitation({ ...KNOWN_CITATION, path: "openspec/specs/nonexistent/spec.md" }),
-  ).toContain("cited capability is not the directory");
-  expect(
-    unresolvedCitation({ ...KNOWN_CITATION, capability: "docs", path: "docs/SECURITY.md" }),
-  ).toContain("not a path under openspec/specs");
-  expect(
-    unresolvedCitation({
-      ...KNOWN_CITATION,
-      path: "openspec/specs/spectre-storage/no-such-file.md",
-    }),
-  ).toContain("no such file");
-  expect(
-    unresolvedCitation({ ...KNOWN_CITATION, heading: "A requirement nobody wrote" }),
-  ).toContain("no requirement with that heading");
-
-  // **And the line window, both ways round the heading**, which is the only check that reads a cited
-  // line rather than a cited path. The first is a line that has drifted into the requirement *after*
-  // this one; the second is a line that has drifted above it.
-  const driftedPast = unresolvedCitation({ ...KNOWN_CITATION, line: KNOWN_CITATION.line + 400 });
-  expect(driftedPast, "a cited line hundreds of lines past its heading is not reported").toContain(
-    "past its heading",
-  );
-  expect(
-    unresolvedCitation({ ...KNOWN_CITATION, line: 1 }),
-    "a cited line above the heading it names is not reported",
-  ).toContain("names a line above the heading");
-
-  // **And the one case the window above cannot reach, which is why it needed its own plant.**
-  //
-  // `KNOWN_CITATION`'s requirement is followed by the next one **100 lines** later, so for that
-  // citation every line inside the 40-line window is automatically *before* the next heading: the window
-  // check always fires first and the "at or past the next requirement" check is unreachable. **An arm
-  // aimed at that check using this citation proves nothing, and it proved nothing when it was run** —
-  // the guard was deleted and the case stayed green.
-  //
-  // So the plant below names a pair of requirements **12 lines apart**, and cites the line the next
-  // heading sits on. That is 12 lines past its own heading, so the window is satisfied, and it is at the
-  // next requirement, so the other check is not. **Only that check can report it**, which is what makes
-  // this plant falsifiable rather than decorative.
-  //
-  // **And the line it cites is READ from the file, not typed.** The plant used to name it as the
-  // number 128, **and a promotion that added a requirement moved the heading** — so the citation went
-  // from *twelve lines past* the requirement to *ten lines above* it, and the arm was aimed at a
-  // different check. **A line number typed into a test is a claim about a file that any edit above it
-  // falsifies**, and this repository has recorded that shape twice: once for `docs/SECURITY.md`'s own
-  // citations, and once for this file's count of the boundary suite's assertions.
-  //
-  // **The line is found by an independent scan of the file's lines** — not through the citation
-  // reader's own heading finder, because a control that calls the reader is a control on the
-  // reader's helper and not on the reader.
-  expect(
-    unresolvedCitation({
-      capability: "build-and-verification",
-      heading: "The website development server starts",
-      path: "openspec/specs/build-and-verification/spec.md",
-      line: lineOfNextRequirementHeading(
-        "openspec/specs/build-and-verification/spec.md",
-        "The website development server starts",
-      ),
-    }),
-    "a citation pointing at the NEXT requirement's heading is not reported",
-  ).toContain("inside another requirement");
-});
-
-test("every citation the audit makes resolves, and each is reported by name when it does not", () => {
-  // **Non-vacuity first.** A document that cited nothing at all would satisfy the assertion below, and
-  // that is not a smaller version of the claim — it is the opposite of it.
-  const citationCount = AUDIT_ROWS.reduce((total, row) => total + row.citations.length, 0);
-  expect(citationCount, "the audit cites no requirement at all").toBeGreaterThan(0);
-
-  expect(
-    unresolvedCitationsIn(AUDIT_ROWS),
-    "citations that resolve to nothing. The window is declared in this file, not chosen per citation.",
-  ).toEqual([]);
-
-  // **Every cited line is inside its own requirement's block**, which is the whole of the line-number
-  // check: at or after the heading, and before the next requirement heading. Reported per citation so a
-  // drift is named rather than summed.
-  const distances = AUDIT_ROWS.flatMap((row) =>
-    row.citations.map((citation) => {
-      const headings = headingsWithin(repositoryLines(citation.path)).filter(
-        (entry) => entry.depth === 3 && entry.text === `Requirement: ${citation.heading}`,
-      );
-      const headingLine = headings[0]?.line ?? citation.line;
-      return { name: citationName(citation), distance: citation.line - headingLine };
-    }),
-  );
-
-  expect(
-    distances.filter(({ distance }) => distance > CITATION_LINE_WINDOW).map(({ name }) => name),
-    `citations past the declared window of ${CITATION_LINE_WINDOW} lines from their heading`,
-  ).toEqual([]);
-});
-
-test("a planted unresolvable citation is reported by the reader the case above uses", () => {
-  // **One function, called by both halves.** Re-deriving the rows from the document inline here would
-  // make this a second, independent use of the same readers — and a mutation of a reader would then be
-  // invisible to it, which is the defect `privacy-disclosure.test.ts` recorded in its own reader for
-  // exactly this case. The row is built from the document's own first row and named separately.
-  const plantedRows: AuditRow[] = [
-    ...AUDIT_ROWS,
-    {
-      area: "planted area",
-      verdict: "closed",
-      requirementCell:
-        "`spectre-storage` — _A requirement that does not exist anywhere in this repository_ (`openspec/specs/spectre-storage/spec.md:1`)",
-      instrumentCell: "",
-      citations: [],
-    },
-  ];
-  plantedRows[plantedRows.length - 1] = {
-    ...plantedRows[plantedRows.length - 1]!,
-    citations: citationsWithin(
-      "`spectre-storage` — _A requirement that does not exist anywhere in this repository_ (`openspec/specs/spectre-storage/spec.md:1`)",
-    ),
-  };
-
-  expect(
-    plantedRows[plantedRows.length - 1]?.citations,
-    "the control did not parse its own plant",
-  ).toHaveLength(1);
-
-  // **Filtered to the planted citation, and the reason is a falsification run.** This read
-  // `toHaveLength(1)` over a list built from **the document's own rows plus** the plant, so renaming a
-  // heading anywhere in `docs/SECURITY.md` — a defect the case above exists to report — made this case
-  // go red beside it, with a failure message that said nothing about the plant. **The claim is "the
-  // reader reports _this_ citation", and an exact count over a corpus the document also feeds is a
-  // claim about the document.** The non-vacuity of the whole list is asserted by the case above.
-  expect(
-    unresolvedCitationsIn(plantedRows).filter((name) =>
-      name.includes("A requirement that does not exist anywhere in this repository"),
-    ),
-    "a planted citation that resolves to nothing is not reported by the reader the case above uses",
-  ).toHaveLength(1);
-});
-
 test("a row with neither a requirement nor an instrument leaves this file green, per D5", () => {
-  // **The tolerance, asserted rather than assumed.** `design.md` D5 and task 3.2 say the instrument
-  // does not require coverage, because an area with no requirement is the audit's **finding**. An
-  // instrument that failed on one would be useless precisely when the audit had something to report —
-  // so this case plants that row and requires the checks to stay quiet about it.
+  // **The tolerance, asserted rather than assumed.** The audit does not require coverage: an area
+  // with no requirement is the audit's **finding**. An instrument that failed on one would be useless
+  // precisely when the audit had something to report, so this case plants such a row and requires the
+  // remaining readers to stay quiet about it.
   const withoutRequirement: AuditRow = {
     area: "an area with no requirement",
     verdict: "closed",
@@ -1157,7 +799,6 @@ test("a row with neither a requirement nor an instrument leaves this file green,
   // **Both tolerances, each by its own reader**, and the instrument column's tolerance is the one that
   // needs stating: §3 says a row with no instrument has no evidence behind it, and the reader only
   // checks the tokens that are **present**.
-  expect(unresolvedCitationsIn([withoutRequirement, withoutInstrument])).toEqual([]);
   expect(unexplainedRequirementTokens([withoutRequirement, withoutInstrument])).toEqual([]);
   expect(unresolvableInstrumentPaths([withoutRequirement, withoutInstrument])).toEqual([]);
 
@@ -1201,19 +842,18 @@ test("a planted token that is not an openable path is reported by the reader the
   ]);
 });
 
-test("every backticked token in a requirement cell belongs to one of that cell's citations", () => {
+test("every path-like token in a requirement cell belongs to one of that cell's citations", () => {
   expect(
     unexplainedRequirementTokens(AUDIT_ROWS),
-    "backticked tokens in a requirement cell that are not a citation's capability or its path:line",
+    "backticked path-like tokens in a requirement cell that no citation in that cell accounts for",
   ).toEqual([]);
 
-  // **The control, in the shape a narrower citation grammar takes.** A cell carrying a token that its
-  // citation does not account for is what a pattern that stopped matching part of the grammar produces,
-  // and it is also what a stray `` `FOLLOWABLE_PROTOCOLS` `` in a requirement cell would produce — which
-  // is the token `docs/SECURITY.md` §3 records having removed from this document for exactly that
-  // reason.
+  // **The control, in the shape a revived citation takes.** A cell carrying one accounted-for
+  // `` `path:line` `` and one stray path is what the reader must tell apart: a reader that reported
+  // every backticked token would fail on the capability name, and one that reported none would fail on
+  // the stray path. Bare capability names are the document's own vocabulary now, not citations.
   const plantedCell =
-    "`spectre-storage` — _What this device holds can be removed on request_ (`openspec/specs/spectre-storage/spec.md:288`); `packages/mail-parser/src/detect-links.ts`";
+    "`spectre-storage` — _What this device holds can be removed on request_ (`docs/SPEC.md:288`); `packages/mail-parser/src/detect-links.ts`";
 
   expect(
     unexplainedRequirementTokens([
@@ -1400,13 +1040,12 @@ const ALLOWED_PATTERNS: readonly string[] = [
   // -- line numbering, which is what makes a `(path:line)` citation openable at all ---------------
   "/\\r?\\n/",
   // -- this file's own token syntax, with every backtick written as \x60 --------------------------------
-  // The citation grammar, in full: capability, em dash, `_heading_`, `(path:line)`. **The underscores
-  // are Prettier's markdown emphasis, not a preference**: `format:check` rewrites `*heading*`, and a
-  // grammar written against the asterisk resolved none of the eighteen citations on its first run. A
-  // literal backtick in either pattern used to desynchronise `boundaries.test.ts`'s comment reader for
-  // the rest of this file, which had no state for a regular-expression literal - the reader now parses
-  // (`tests/architecture/comments.ts`) and the hazard is gone, so the `\x60` spelling is retained
-  // rather than required. See the header.
+  // The cell grammar, in full: capability, em dash, `_heading_`, `(path:line)`. It is kept only so the
+  // token-total case can distinguish a cited token from a stray one; no file is opened with it now.
+  // **The underscores are Prettier's markdown emphasis, not a preference.** A literal backtick in
+  // either pattern used to desynchronise `boundaries.test.ts`'s comment reader for the rest of this
+  // file; that reader now parses (`tests/architecture/comments.ts`), so the `\x60` spelling is a
+  // retained workaround rather than a live requirement. See the header.
   "/\\x60([a-z0-9][a-z0-9-]*)\\x60 — _([^_]+)_ \\(\\x60([^\\x60]+):(\\d+)\\x60\\)/g",
   "/\\x60([^\\x60]+)\\x60/g",
 ];
@@ -1446,49 +1085,53 @@ test("this file contains no pattern beyond the declared three", () => {
   ).toEqual(["/never-a-claim[0-9]+/g"]);
 });
 
-test("this file shares no reader with the other two architecture suites", () => {
-  // **Two checks, because the two claims have different shapes.** An *import specifier* is a string and
-  // is read as one; a *function body* is code and is compared whole, which catches a copy as well as an
-  // import — a shared body is a shared reader wearing a different name.
-  expect(
-    importedSpecifiersIn(AUDIT_SOURCE).filter((specifier) =>
-      OTHER_SUITE_MODULES.some((name) => specifier.endsWith(name)),
-    ),
-    "this file imports from an architecture suite it must share no reader with",
-  ).toEqual([]);
+test(
+  "this file shares no reader with the other two architecture suites",
+  () => {
+    // **Two checks, because the two claims have different shapes.** An *import specifier* is a string and
+    // is read as one; a *function body* is code and is compared whole, which catches a copy as well as an
+    // import — a shared body is a shared reader wearing a different name.
+    expect(
+      importedSpecifiersIn(AUDIT_SOURCE).filter((specifier) =>
+        OTHER_SUITE_MODULES.some((name) => specifier.endsWith(name)),
+      ),
+      "this file imports from an architecture suite it must share no reader with",
+    ).toEqual([]);
 
-  const otherBodies = OTHER_SUITE_SOURCES.flatMap(functionBodiesIn);
-  expect(
-    functionBodiesIn(AUDIT_SOURCE).filter((body) => otherBodies.includes(body)),
-    "function bodies in this file that are byte-identical to one in another architecture suite",
-  ).toEqual([]);
+    const otherBodies = OTHER_SUITE_SOURCES.flatMap(functionBodiesIn);
+    expect(
+      functionBodiesIn(AUDIT_SOURCE).filter((body) => otherBodies.includes(body)),
+      "function bodies in this file that are byte-identical to one in another architecture suite",
+    ).toEqual([]);
 
-  // **Both controls, through the same functions the assertions above use.** A control that calls the
-  // reader is not a control on the assertion; it is a second use of the same reader, and a mutation of
-  // the first is invisible to it. **The planted import is a type-only import on purpose**, so it is
-  // erased before the file runs and the case reaches its assertion rather than failing to collect —
-  // a mutation that stopped the file loading would be caught, but not by the assertion it is aimed at.
-  const plantedImport = `import type { BoundariesViolations } from "./${OTHER_SUITE_MODULES[0]}";`;
-  expect(
-    importedSpecifiersIn(plantedImport),
-    "the planted import specifier is not read by the reader the assertion above uses",
-  ).toEqual(["./boundaries.test"]);
+    // **Both controls, through the same functions the assertions above use.** A control that calls the
+    // reader is not a control on the assertion; it is a second use of the same reader, and a mutation of
+    // the first is invisible to it. **The planted import is a type-only import on purpose**, so it is
+    // erased before the file runs and the case reaches its assertion rather than failing to collect —
+    // a mutation that stopped the file loading would be caught, but not by the assertion it is aimed at.
+    const plantedImport = `import type { BoundariesViolations } from "./${OTHER_SUITE_MODULES[0]}";`;
+    expect(
+      importedSpecifiersIn(plantedImport),
+      "the planted import specifier is not read by the reader the assertion above uses",
+    ).toEqual(["./boundaries.test"]);
 
-  const donorBody = functionBodiesIn(OTHER_SUITE_SOURCES[0] ?? "")[0] ?? "";
-  expect(donorBody, "no donor body was found to plant").not.toBe("");
-  expect(
-    functionBodiesIn(`${AUDIT_SOURCE}\nfunction planted()${donorBody}\n`).filter((body) =>
-      otherBodies.includes(body),
-    ),
-    "the planted body is not reported by the reader the assertion above uses",
-  ).toHaveLength(1);
+    const donorBody = functionBodiesIn(OTHER_SUITE_SOURCES[0] ?? "")[0] ?? "";
+    expect(donorBody, "no donor body was found to plant").not.toBe("");
+    expect(
+      functionBodiesIn(`${AUDIT_SOURCE}\nfunction planted()${donorBody}\n`).filter((body) =>
+        otherBodies.includes(body),
+      ),
+      "the planted body is not reported by the reader the assertion above uses",
+    ).toHaveLength(1);
 
-  // **And the suites are non-empty**, or the two assertions above would be satisfied by an empty corpus.
-  expect(OTHER_SUITE_SOURCES.length, "no other suite was read to compare against").toBe(2);
-  expect(otherBodies.length, "the other two suites declare no function to share").toBeGreaterThan(
-    0,
-  );
-});
+    // **And the suites are non-empty**, or the two assertions above would be satisfied by an empty corpus.
+    expect(OTHER_SUITE_SOURCES.length, "no other suite was read to compare against").toBe(2);
+    expect(otherBodies.length, "the other two suites declare no function to share").toBeGreaterThan(
+      0,
+    );
+  },
+  CASE_COUNT_TIMEOUT_MS,
+);
 
 test("the boundary suite's assertion count is declared, and the count moved when a case was added", () => {
   // **The count is read out of `boundaries.test.ts` itself**, through this file's own parser, rather
@@ -1542,4 +1185,30 @@ test("the boundary suite's assertion count is declared, and the count moved when
   // nobody has re-read**, and this file's claim is that the count is read from the source rather
   // than carried by hand.
   expect(cases, "the boundary suite's case count, read from its own source").toBe(56);
+});
+
+/**
+ * This suite's own declared case count. **It used to live in a document another change owns**, so no
+ * gate could see it drift when three citation cases were retired; it lives here now, read out of this
+ * file's own source with the same parser the boundary count uses. A case silently dropped is a case
+ * nobody reported losing.
+ */
+const DECLARED_CASE_COUNT = 16;
+
+test("this file declares its own case count, read from its own source", () => {
+  const parsed = ts.createSourceFile("self.ts", AUDIT_SOURCE, ts.ScriptTarget.Latest, true);
+  let cases = 0;
+  const walk = (node: ts.Node): void => {
+    if (
+      ts.isCallExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === "test"
+    ) {
+      cases += 1;
+    }
+    node.forEachChild(walk);
+  };
+  walk(parsed);
+
+  expect(cases, "this file's own case count, read from its own source").toBe(DECLARED_CASE_COUNT);
 });

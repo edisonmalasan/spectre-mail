@@ -46,7 +46,7 @@ import { PAIRS } from "../../packages/ui/src/pairs";
  * Architecture boundary enforcement.
  *
  * These assertions exist because the equivalent rules in
- * `openspec/specs/provider-abstraction/spec.md` and `docs/ROADMAP.md` are
+ * `docs/SPEC.md` and `docs/ROADMAP.md` are
  * prose. Prose survives review for a long time and is violated once, under
  * deadline, by someone who did not know it existed. A test costs a few dozen
  * lines and fails loudly instead.

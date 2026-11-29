@@ -273,7 +273,7 @@ instrument run.
   on the structural point that a credential-free arbitrary-recipient send API
   is an open relay, plus the explicit non-goals against bypassing the controls
   that prevent that.
-- **No product code, OpenSpec file, `docs/PROVIDERS.md`, `AGENTS.md` or archived
+- **No product code, spec file, `docs/PROVIDERS.md`, `AGENTS.md` or archived
   file was edited.** The deliverables are the harness fix
   (`apps/extension/e2e/live-reception.mjs`) plus the documentation updates in
   `docs/GOAL-REPORT.md`, `docs/ROADMAP.md` and this report.

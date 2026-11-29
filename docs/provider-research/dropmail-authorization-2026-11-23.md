@@ -4,7 +4,7 @@
 **Task date (environment):** 2026-11-23. **Server `Date` header observed at retrieval:** `Sun, 22 Nov 2026 21:47:34 GMT`. Both are recorded verbatim; the discrepancy is not resolved here. Every "retrieved today" below means 2026-11-23 by task date.
 **Researcher:** M25 Worker A (research sub-agent), branch `docs/dropmail-authorization-m25`, base `origin/main` @ `0418d60401f2facfdb5099a237c88f81ce2c8704`.
 **Scope:** re-read the _current_ official DropMail material (not the 2026-11-22 snapshots), classify GOAL §3 per client, determine whether anything materially changed, and draft (do **not** send) a provider inquiry.
-**Ownership:** this is the only file created/edited by this worker. `docs/provider-research/dropmail.md` (2026-11-22 baseline), `docs/GOAL.md`, `docs/GOAL-REPORT.md`, `docs/PROVIDERS.md`, `AGENTS.md`, `openspec/specs/`, `openspec/changes/archive/`, `.github/workflows/` and `.agents/skills/` were **read only**. No OpenSpec policy, requirement, or repository rule is changed by this document.
+**Ownership:** this is the only file created/edited by this worker. `docs/provider-research/dropmail.md` (2026-11-22 baseline), `docs/GOAL.md`, `docs/GOAL-REPORT.md`, `docs/PROVIDERS.md`, `AGENTS.md`, `docs/SPEC.md`, the archived change tree, `.github/workflows/` and `.agents/skills/` were **read only**. No repository policy, requirement, or rule is changed by this document.
 
 **Evidence tags:** **MEASURED** = command/fetch with dated output here; **DOCUMENTED** = verbatim quote from an official URL retrieved today; **INFERRED** = reasoning explicitly labelled as such; **NOT VERIFIED** = no measurement performed. A blank or a 404 is never converted into a pass. Markdown emphasis markers inside quoted text were normalised from `*` to `_` by the repository formatter; the rendered words are unchanged.
 
@@ -79,7 +79,7 @@ The docs do not merely tolerate third-party apps; they actively address them:
 
 **Credential-delivery gate (unchanged, NOT VERIFIED):** the documented redirect allow-list is `https://`, `http://localhost` / `http://127.0.0.1`, or a private-use scheme such as `myapp://callback` (S5). `chrome-extension://` is **not listed**. Whether an MV3 extension can complete this flow (e.g. via a private-use scheme or an extension-origin redirect) is a browser/platform question that needs a probe plus provider confirmation. **Nothing in this report confirms it works.** No probe was run and no per-user credential was created.
 
-**OpenSpec:** this report changes no requirement and does not relax `docs/PROVIDERS.md` or any spec. No proxy, no shared secret, no claimed integration.
+**Agent-kit:** this report changes no requirement and does not relax `docs/PROVIDERS.md` or any spec. No proxy, no shared secret, no claimed integration.
 
 ---
 

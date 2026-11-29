@@ -10,7 +10,7 @@ name: CI
 # stale rather than silently re-resolving, otherwise a green run could be testing
 # dependencies nobody committed. It does not change what any check asserts.
 #
-# See openspec/specs/build-and-verification/spec.md.
+# See docs/SPEC.md.
 
 on:
   push:
@@ -126,7 +126,7 @@ jobs:
     # divergent flags. It is NOT part of `pnpm verify` and is not added to it here.
     #
     # That separation is a requirement, not a scheduling preference:
-    # openspec/specs/build-and-verification/spec.md requires `pnpm verify` to run
+    # docs/SPEC.md requires `pnpm verify` to run
     # with no browser installed, which was verified by pointing
     # PLAYWRIGHT_BROWSERS_PATH at an empty directory. Folding this tier into
     # `verify` would make that requirement false in CI while leaving it true on a

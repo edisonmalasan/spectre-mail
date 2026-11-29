@@ -93,14 +93,14 @@ shipped surface cannot be enumerated from the tree without becoming a second
 boundary suite. Read this list as _these claims are checkable_, not as _nothing
 else exists_.
 
-| what SpectreMail does not collect                                                                      | what supports it                                                                                                                       |
-| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| No SpectreMail-operated server, and no provider request is ever relayed through one.                   | `openspec/specs/provider-abstraction/spec.md#requirement-provider-apis-are-never-proxied`                                              |
-| No account, no sign-up step, and nothing about the user is asked for.                                  | `openspec/specs/website-client/spec.md#requirement-the-website-creates-a-mailbox-without-asking`                                       |
-| No third-party asset from any origin: no font, no script, no image, no embedded content.               | `openspec/specs/visual-system/spec.md#requirement-the-page-loads-no-third-party-asset`                                                 |
-| Nothing of a page beyond the hostname the extension is beside — no URL, no form, no field, no content. | `openspec/specs/in-page-integration/spec.md#requirement-the-content-script-reports-the-host-it-is-beside-and-nothing-more-of-the-page` |
-| No message body, read merely to list a mailbox. A body is fetched only when you open that message.     | `openspec/specs/mailbox-session/spec.md#requirement-a-listing-for-a-caller-that-displays-nothing-reads-no-message-body`                |
-| No persisted state anywhere outside the two areas named in sections 1 and 2.                           | `openspec/specs/spectre-storage/spec.md#requirement-persistence-is-reached-through-one-contract`                                       |
+| what SpectreMail does not collect                                                                      | what supports it                                                  |
+| ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| No SpectreMail-operated server, and no provider request is ever relayed through one.                   | `docs/SPEC.md#no-spectremail-operated-server`                     |
+| No account, no sign-up step, and nothing about the user is asked for.                                  | `docs/SPEC.md#no-account-or-sign-up`                              |
+| No third-party asset from any origin: no font, no script, no image, no embedded content.               | `docs/SPEC.md#no-third-party-assets`                              |
+| Nothing of a page beyond the hostname the extension is beside — no URL, no form, no field, no content. | `docs/SPEC.md#only-the-hostname-of-the-page-beside-the-extension` |
+| No message body, read merely to list a mailbox. A body is fetched only when you open that message.     | `docs/SPEC.md#no-message-body-during-a-listing`                   |
+| No persisted state anywhere outside the two areas named in sections 1 and 2.                           | `docs/SPEC.md#persisted-state-limited-to-two-areas`               |
 
 **A hostname association _is_ kept**, and section 1 names it. It is the only
 record here that names a site, and it is listed rather than folded into a sentence

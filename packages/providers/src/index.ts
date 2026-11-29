@@ -33,7 +33,7 @@
  * Both providers are built here regardless of which client uses them. Availability
  * is a client concern, not a reason to omit an adapter: the website uses
  * Guerrilla Mail only, the extension uses Mail.tm primary with Guerrilla Mail
- * fallback, per `openspec/specs/provider-abstraction/spec.md`.
+ * fallback, per `docs/SPEC.md` and `docs/PROVIDERS.md`.
  *
  * The package is consumed **as TypeScript source** (see its `exports`), so there
  * is no build step for it. Package correctness is established by `pnpm typecheck`;

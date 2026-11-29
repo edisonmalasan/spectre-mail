@@ -240,6 +240,6 @@ its own defect rather than a figure to publish.
   store's answer and a directory's listing are measurements of the world on a date, and
   `tests/architecture/branding-audit.test.ts` checks only what this document claims about the tree. **An
   instrument that claimed to re-run them would be a check that could not fail.**
-- **`openspec/specs/visual-system` says nothing about the name.** The requirement is filed against the
-  two clients that render it; widening a M7 capability for a value it does not constrain would be a
+- **The visual-system baseline says nothing about the name.** The requirement is filed against the
+  two clients that render it; widening the visual system for a value it does not constrain would be a
   fourth capability for something nothing measures. Recorded as a gap.

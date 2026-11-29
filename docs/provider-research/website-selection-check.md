@@ -6,12 +6,12 @@
 `27e4682` (merge of PR #246). Every citation is to that tree.
 **Task:** verify, with file:line evidence, that the website already satisfies the
 minimal Automatic/manual domain-selection requirement in
-`openspec/changes/m22-provider-catalog-foundations/specs/provider-catalog/spec.md:111-160`,
+the former provider-catalog spec (lines 111-160),
 and determine whether any `website-client`, `page-composition` or `visual-system`
 requirement, or any product code, needs to change (tasks.md 5.5, design.md D8).
 
 **Read-only constraint honoured:** this report is the only file created or edited.
-No product code, OpenSpec artifact, roadmap, `AGENTS.md`, `docs/PROVIDERS.md`,
+No product code, working document, roadmap, `AGENTS.md`, `docs/PROVIDERS.md`,
 design record, token, stylesheet or other worker's file was touched.
 
 ---
@@ -38,15 +38,15 @@ static reading: no test suite, browser tier or rendered pixel was observed.
 
 ## 1. The exact claim under test
 
-- `openspec/changes/m22-provider-catalog-foundations/tasks.md:70-72` — task 5.5:
+- the task ledger (lines 70-72) — task 5.5:
   "Verify the website needs no code change: its existing picker and guards
   already satisfy the selection requirement, and no `website-client`,
   `page-composition` or `visual-system` requirement is modified."
-- `openspec/changes/m22-provider-catalog-foundations/design.md:119-124` — D8:
+- the design record (lines 119-124) — D8:
   "Website is preserved, not extended"; the picker, generation token,
   coalescing, five regions, four actions and reduced-motion behaviour already
   satisfy the new selection requirement.
-- `openspec/changes/m22-provider-catalog-foundations/proposal.md:42-47` — adds
+- the proposal (lines 42-47) — adds
   the UX to the **extension** popup and states "The website's existing picker,
   five-region composition, four actions, tokens and Temp Mail-inspired layout
   are preserved unchanged"; `proposal.md:82-84` lists `page-composition`,
@@ -71,7 +71,7 @@ promoted files will be byte-identical.
 | Four actions Copy / Refresh / Change / Delete; no change to them (`:121-124`, `:158`)               | `apps/web/src/ActionToolbar.tsx:105-149` renders exactly four `<button>`s with labels Copy, Refresh, Change, Delete and test ids at `:109,118,131,145`; module note `:3-7`. Browser guard: `apps/web/e2e/sections.spec.ts:50-56` (`TOOLBAR_ACTIONS`) and `:188-216` (count, `type=button`, exact accessible names, plus a planted fifth-button negative control). Keyboard guard: `apps/web/e2e/focus.spec.ts:756-787` requires all four names be reachable by Tab with a visible, product-drawn ring.                                                                                                                                                                                                                    | Satisfied                                                                                            |
 | Automatic offered first (`:129-131`)                                                                | `apps/web/src/DomainPicker.tsx:25-27` — the Automatic button is the first element of the dialog, before the list or empty state. Page-level proof: `apps/web/src/App.test.tsx:235-241`, `apps/web/src/recovery.test.tsx:140-143` press Change then select "Automatic".                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Satisfied                                                                                            |
 | Manual rows only when more than one usable choice exists (`:113-115`, `:131`)                       | `apps/web/src/DomainPicker.tsx:28-32` renders an empty-state sentence when `domains.length === 0`; `:34-46` renders manual `@domain` rows only in the `else`. The list is provider-sourced and unusable entries are removed upstream: `apps/web/src/App.tsx:84-100` flattens `createDomainCatalog(provider).listDomains()` for configured providers only, with a `cancelled` stale-response guard; `packages/providers/src/catalog.ts:56-67` drops foreign, duplicate, inactive and expired entries. The site currently has one reachable provider (`apps/web/src/App.tsx:85-88`) so the empty branch is what ships.                                                                                                      | Satisfied                                                                                            |
-| Failed choice: concise error, retry, no silent substitution (`:115-117`, `:133-138`)                | `apps/web/src/MailboxFailure.tsx:63-89` renders the condition, the provider's own words, the verbatim rate limit when present, and a **Try again** button; wired at `apps/web/src/App.tsx:201-203` to `retry` (`useMailboxSession.ts:425-428`). No substitution: `packages/providers/src/manager.ts:73-83` skips any provider whose id does not own the chosen domain and `packages/mailbox/src/session.ts:562-567` turns a throw into `failure`, never a different domain. `website-client` already requires visible, retryable failure at `openspec/specs/website-client/spec.md:221-238`.                                                                                                                              | Satisfied (capability holds in shared code; the manual arm is not exercised on this client — see §4) |
+| Failed choice: concise error, retry, no silent substitution (`:115-117`, `:133-138`)                | `apps/web/src/MailboxFailure.tsx:63-89` renders the condition, the provider's own words, the verbatim rate limit when present, and a **Try again** button; wired at `apps/web/src/App.tsx:201-203` to `retry` (`useMailboxSession.ts:425-428`). No substitution: `packages/providers/src/manager.ts:73-83` skips any provider whose id does not own the chosen domain and `packages/mailbox/src/session.ts:562-567` turns a throw into `failure`, never a different domain. `website-client` already requires visible, retryable failure in the former website spec.                                                                                                                                                      | Satisfied (capability holds in shared code; the manual arm is not exercised on this client — see §4) |
 | Inbox stable during Refresh (`:106` GOAL; no region/token change)                                   | `packages/mailbox/src/state.ts:107-125` — `checking` and `checkFailed` both carry `InboxListing`; `apps/web/src/Inbox.tsx:34-38, 123-147` keeps `checked` and `checking` producing the same rows and appends the "Checking again" note, preserving row identity; browser guard at `apps/web/e2e/motion.spec.ts:761-842` ("a row already on the page is not re-materialised by a later poll", element-identity marker read while `inbox-rechecking` is visible).                                                                                                                                                                                                                                                           | Satisfied                                                                                            |
 | Reader cleared after a successful Change (`:119-120`, `:148-152`)                                   | `apps/web/src/useMailboxSession.ts:430-453` `replace(domain?)` calls `session.replace(domain)` with `keepCurrent = true`, so the previous `ready` state stays truthful until confirmation; `packages/mailbox/src/session.ts:505-507` `replace` delegates to `open(domain?)`, which resets inbox **and** opened tracker together at `:462-473` (`opened.reset()` at `:470`); `packages/mailbox/src/opened.test.ts:549-555` proves `reset()` forgets the reported message. `App.tsx:228-237` renders `MessageView` only from `state.opened`, so the cleared selection disappears with the new mailbox.                                                                                                                      | Satisfied                                                                                            |
 | Coalesce repeated presses; discard out-of-order answers (`:117-118`, `:140-146`)                    | `apps/web/src/useMailboxSession.ts:228-236` `replacePending` guard, `:430-438` early return on a second press; `:207-226` monotonic `generation` + `inFlight` count; `:302-362` each run takes a token, outcomes from stale tokens are dropped at `:339,345`; `:534-552` suppresses `ready`/`failed`/`creating` publishes while a run is in flight so a stale `subscribe` answer cannot win. `ActionToolbar.tsx:127-128` also disables Change while changing. Falsifiable unit evidence: `apps/web/src/recovery.test.tsx:1046-1094` ("one create for two rapid replaces") and `:1101-1140` ("does not let an older create response overwrite a newer mailbox"); the page-level structural case is `App.test.tsx:243-254`. | Satisfied                                                                                            |
@@ -79,7 +79,7 @@ promoted files will be byte-identical.
 | Keyboard reachable, no removed control, no reduced touch target (`:123-124`, `:160`)                | `apps/web/e2e/focus.spec.ts:756-787` Tabs to every toolbar control and checks a non-`auto`, visible ring; `apps/web/e2e/responsive-a11y.spec.ts:6` names the keyboard path and `:52-58` asserts no horizontal overflow at 360–1440 px; picker options themselves carry focus-visible tokens at `apps/web/src/styles.css:259-286`. No control is removed by the new requirement, and the website adds no new control (its picker already exists), so no touch target is reduced.                                                                                                                                                                                                                                           | Satisfied                                                                                            |
 | Reduced motion preserved (`:123`)                                                                   | `apps/web/e2e/responsive-a11y.spec.ts:79-90` requires `document.getAnimations()` to be empty under `prefers-reduced-motion: reduce` at mobile width; `apps/web/e2e/motion.spec.ts` (reduced-motion cases at `:892, 963`) guards the three materialisations; token/motion set is unchanged in source (`apps/web/src/styles.css`, no new rule for this change).                                                                                                                                                                                                                                                                                                                                                             | Satisfied                                                                                            |
 | Five regions, four actions, no new region/token/motion/config card/counter (`:121-124`, `:154-160`) | `apps/web/src/sections.ts` `PAGE_ORDER = ["product","explainer","articles","reference","footer"]` and `REGION_HOOKS` (five entries); `apps/web/e2e/responsive-a11y.spec.ts:37-50` requires every declared region present and in order at five viewports and `:59` asserts `PAGE_ORDER` has length 5; `apps/web/e2e/sections.spec.ts:188-216` holds the four actions and `:218-249` forbids the removed marketing sections with a planted-heading positive control; `sections.spec.ts:416-450` sweeps the served stylesheet for literal colour/radius/spacing/type size. `App.tsx:259-265` renders the regions outside the toolbar; no sixth region is introduced.                                                         | Satisfied                                                                                            |
-| Domain choice is not a provider selector (`:121`)                                                   | `apps/web/src/DomainPicker.tsx:34-46` labels rows as `@domain.name` only and offers no provider choice; `apps/web/src/App.tsx:85-88` sources them from provider catalogs. `website-client` at `openspec/specs/website-client/spec.md:20-25, 48-53` requires no provider selector; D7 (`design.md:109-117`) records the disambiguation.                                                                                                                                                                                                                                                                                                                                                                                    | Satisfied                                                                                            |
+| Domain choice is not a provider selector (`:121`)                                                   | `apps/web/src/DomainPicker.tsx:34-46` labels rows as `@domain.name` only and offers no provider choice; `apps/web/src/App.tsx:85-88` sources them from provider catalogs. `website-client` at the former website spec (lines 20-25, 48-53) requires no provider selector; D7 (`design.md:109-117`) records the disambiguation.                                                                                                                                                                                                                                                                                                                                                                                            | Satisfied                                                                                            |
 
 ---
 
@@ -103,10 +103,10 @@ promoted files will be byte-identical.
    records as a second spelling of a set.
 
 The promoted specs remain authoritative and untouched:
-`openspec/specs/website-client/spec.md` (failure retry at `:221-238`, four-state
+the former website spec (failure retry at `:221-238`, four-state
 render at `:258-312`, address at `:151-192`),
-`openspec/specs/page-composition/spec.md` (five ordered regions at `:21-79`,
-declared values at `:170-196`), `openspec/specs/visual-system/spec.md` (tokens
+the former page-composition spec (five ordered regions at `:21-79`,
+declared values at `:170-196`), the former visual-system spec (tokens
 at `:11-43`, no third-party asset at `:45-77`, focus at `:104-134`, contrast at
 `:136-162`, motion at `:164-180`). Nothing in §2 contradicts them.
 
@@ -132,7 +132,7 @@ Two honest qualifications, neither a gap requiring work in this change:
   render — a test-only addition, not a product change.
 - **The five-region inventory was renamed at M17, not removed.** The promoted
   `page-composition` requirement still says "five regions"
-  (`openspec/specs/page-composition/spec.md:21`), and the shipped inventory is
+  (the former page-composition spec), and the shipped inventory is
   the M16-derived `product / explainer / articles / reference / footer`
   (`sections.ts` `PAGE_ORDER`, `REGION_HOOKS`; guard at
   `responsive-a11y.spec.ts:37-59`). The count is five in both the spec and the
@@ -171,7 +171,7 @@ Two honest qualifications, neither a gap requiring work in this change:
 - `Get-ChildItem .../specs -Directory` → the four capability delta directories
 - `Select-String` over the delta specs for `## (ADDED|MODIFIED|REMOVED)
 Requirements` → 3 MODIFIED, 2 ADDED headings, none in the three capabilities
-- `openspec list` → one active change (`m22-provider-catalog-foundations`, 0/23
+- the change-state ledger → one active change (`m22-provider-catalog-foundations`, 0/23
   tasks)
 - Prettier on this file: recorded in the worker's final report.
 

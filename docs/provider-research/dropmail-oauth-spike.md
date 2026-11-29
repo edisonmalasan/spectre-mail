@@ -3,7 +3,7 @@
 **Status:** TECHNICAL FEASIBILITY MEASURED. **Not an integration, not an approval, not a supported provider.**
 **Research / evidence date:** 2026-11-22 (probe `runAt` **2026-11-22T21:54:27.788Z**, with an identical first run at `2026-11-22T21:50:14.390Z`).
 **Worker:** M25 Worker B (test/spike). **Base:** `origin/main` at `0418d60401f2facfdb5099a237c88f81ce2c8704`.
-**Ownership actually used:** two new files only — the quarantined probe and this record. No product code, provider config, manifest, `docs/PROVIDERS.md`, OpenSpec artifact, or architecture test was edited.
+**Ownership actually used:** two new files only — the quarantined probe and this record. No product code, provider config, manifest, `docs/PROVIDERS.md`, working document, or architecture test was edited.
 
 ## 0. Evidence key
 
@@ -221,4 +221,4 @@ The Worker B brief named rows 3, 4 and 5 without quoting their text, so the row-
 | `apps/extension/e2e/dropmail-oauth.mjs`          | New quarantined probe (generated fixture lives only in the OS temp dir and is deleted after each run) |
 | `docs/provider-research/dropmail-oauth-spike.md` | This record                                                                                           |
 
-No other file was touched: `tests/architecture/staged-probes.ts` and `tests/architecture/boundaries.test.ts` required no edit (the architecture gate passed unchanged), and `docs/PROVIDERS.md`, product source, `openspec/**`, CI and permissions were read-only.
+No other file was touched: `tests/architecture/staged-probes.ts` and `tests/architecture/boundaries.test.ts` required no edit (the architecture gate passed unchanged), and `docs/PROVIDERS.md`, product source, the specification tree then in force, CI and permissions were read-only.

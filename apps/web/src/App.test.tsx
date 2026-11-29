@@ -770,7 +770,7 @@ describe("the website", () => {
       // honest thing to do — this one would otherwise start failing and someone would
       // delete it". The slice arrived and found the condition was not a deferral: a
       // control over one reachable provider cannot act, and
-      // `openspec validate --strict` refuses a `MODIFIED` block that drops a scenario
+      // the spec's whole-block rule refused any change that dropped a scenario
       // the current spec has. Re-reading the scenario against that refusal showed it
       // was right — the clauses are a sound rule for any client that *does* render a
       // selector, including the extension at M8. So the conditional scenario stays as

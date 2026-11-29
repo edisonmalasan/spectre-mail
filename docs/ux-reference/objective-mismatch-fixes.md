@@ -8,7 +8,7 @@ protected reference prose.
 Ownership honoured: edits are confined to `apps/web/src/**`, `apps/web/e2e/**` and this new file.
 Nothing was written to `docs/ux-reference/independent-ui-comparison.md`,
 `docs/ux-reference/independent-captures/**`, `AGENTS.md`, `ROADMAP.md`, `docs/PROVIDERS.md`,
-OpenSpec artifacts or `.github/workflows/`. No token value, `DESIGN.md`, `tokens.ts` or other
+working documents or `.github/workflows/`. No token value, `DESIGN.md`, `tokens.ts` or other
 package was touched. No sixth page region was added.
 
 ## Finding 1 (major) — reference URL spellings rendered the home product
@@ -78,11 +78,11 @@ declared easing) while re-asserting the tooltip fade is still `spectre-tooltip-f
 backwards; the other requires reduced motion to remove the button feedback. The existing
 `spectre-tooltip-fade` assertions and the tooltip's opacity declaration are untouched.
 
-## OpenSpec delta consideration
+## Baseline change consideration
 
-No OpenSpec delta was judged mandatory: all three fixes are corrections inside already-served
+No change to `docs/SPEC.md` was judged mandatory: all three fixes are corrections inside already-served
 routes and already-declared motion tokens, changing no product capability, requirement, page
-region count or token value. Work stopped short of OpenSpec artifacts as instructed.
+region count or token value. Work stopped short of working documents as instructed.
 
 ## Verification actually run (verbatim results)
 

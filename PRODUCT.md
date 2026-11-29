@@ -139,8 +139,9 @@ itself.
 
 - `docs/PROVIDERS.md` — provider behaviour measured against live APIs, with the
   probe, date, and what each measurement does and does not establish.
-- `openspec/specs/` — 190 requirements and 629 scenarios across 15 capabilities,
-  re-counted 2026-10-28.
+- `docs/SPEC.md` - the current behavioural baseline. The historical requirement and
+  scenario counts (190 / 629 across 15 capabilities, re-counted 2026-10-28) are
+  recorded in `docs/HISTORY.md`.
 - `apps/web/e2e/` and `apps/extension/e2e/` — 51 website and 98 extension
   Playwright cases against real Chromium: real IndexedDB, a real unpacked
   extension, Chromium's accessibility tree.
