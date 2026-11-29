@@ -215,7 +215,7 @@ In `docs/ROADMAP.md`, keep §29's refusal sentence and the heading `security-aud
 - [ ] **Step 5: Run the five suites by name**
 
 Run: `pnpm test tests/architecture/no-openspec.test.ts`, `pnpm test tests/architecture/privacy-disclosure.test.ts`, `pnpm test tests/architecture/security-audit.test.ts`, `pnpm test tests/architecture/branding-audit.test.ts`, `pnpm test tests/architecture/accent-inventory.test.ts`.
-Expected: the no-OpenSpec suite green; any other red names a heading or support that must be restored before continuing.
+Expected: the no-OpenSpec suite green. `security-audit.test.ts` may be red on citation non-vacuity because this task removed its citations; that red is expected and is retired in Task 6, not repaired here. Any other red names a heading or support that must be restored before continuing.
 
 - [ ] **Step 6: Commit**
 
