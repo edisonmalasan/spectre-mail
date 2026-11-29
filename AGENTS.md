@@ -1,5 +1,31 @@
 # AGENTS.md
 
+## Model routing — project override (spectre-mail)
+
+For this project only, **every role** uses the same model: **Hy4 flash Free — High** —
+provider `opencode`, model id `opencode/hy4-flash-free`, variant `high`. This overrides
+Agent-kit's global model routing for all roles (advisor, lead, implementation, bulk,
+researcher, auditor, verifier and image), including the auditor. It does **not** modify
+Agent-kit's global `MODELS.md`, `PREFS.md` or `routing.json`, and the managed
+`agent-kit:start` / `agent-kit:end` block in `~/.claude/CLAUDE.md` is left untouched:
+a project `AGENTS.md` takes precedence over the global kit files.
+
+Verified against the running runtime on 2026-11-30. `opencode.models` reports exactly
+one match for `opencode/hy4-flash-free` — name "Hy4 flash Free", variants `none` and
+`high`, status `active`, cost 0 — and `orchestrator_capabilities` lists provider
+instance `opencode` (driver kind `opencode`) with model `opencode/hy4-flash-free`,
+option `variant` values `["none", "high"]` (default `high`), `canRunChildTask: true`
+and `canRunCrossProviderChildTask: true`. This thread is already running that model
+with `variant: "high"`, so the override is supported for both the lead and delegated
+work.
+
+**Delegation:** pass explicit assignments on every delegated or child task — provider
+`opencode` / `providerInstanceId: "opencode"`, model `opencode/hy4-flash-free`, option
+`variant: "high"`. Do not inherit global routing or rely on a default, because a
+default can silently select a different tier.
+
+Change this section only if the user asks for different model routing for this project.
+
 > **`guerrilla-liveness-detection` is a defect repair, and the defect was found by browsing the
 > built site rather than by any test** — dated **2026-11-18**, proposal PR **#201** merged
 > `0b0e077`, apply PR **#202** merged `9219fdf`, sync PR **#203** merged `ff99b0b`. **The archive
