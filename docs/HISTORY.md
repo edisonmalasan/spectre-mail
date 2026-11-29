@@ -7,6 +7,11 @@ measurements, and those remain available in Git history. Behaviour now lives in
 `docs/SPEC.md`; the forward ledger and its open blockers live in
 `docs/ROADMAP.md`.
 
+The dated `docs/GOAL.md`, `docs/GOAL-REPORT.md` and `docs/GOAL-REPORT-M25.md`
+records were removed after M25 reached its terminal verdict. Their conclusions,
+counts and human gates are summarised below and in `docs/STATE.md`; the full
+original text remains in Git history for any dated research record that cites it.
+
 | Milestone                          | Outcome                                                       | PRs / record        |
 | ---------------------------------- | ------------------------------------------------------------- | ------------------- |
 | M0 — Provider compatibility spike  | measured both live APIs; no push transport, no proxy          | `docs/PROVIDERS.md` |

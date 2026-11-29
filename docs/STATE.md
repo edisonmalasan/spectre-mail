@@ -26,7 +26,14 @@ in `docs/PRIVACY.md`, design decisions in `DESIGN.md` and `docs/DESIGN_SYSTEM.md
 
 ## Blockers
 
-- none
+- **Provider authorization.** Written permission is still required before any new
+  provider is integrated: DropMail's public third-party and competitive-use terms,
+  Mail.tm's competitive-use and attribution wording, and Guerrilla Mail's
+  redistribution terms. No new provider is advertised as SUPPORTED. The M25
+  outcome, drafted inquiry and resume conditions were recorded in `docs/HISTORY.md`
+  before the dated GOAL documents were removed.
+- **Final visual and functional acceptance.** No test reads a rendered pixel; a
+  person must accept the built website and extension.
 
 ## Open decisions
 

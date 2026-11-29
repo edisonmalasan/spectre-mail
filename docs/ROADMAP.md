@@ -48,10 +48,10 @@ implementation milestone; what remains is a set of human and product decisions.
 | M19 — Independent UI comparison | complete in scope — 51/51 website cases and 10 routes × 5 viewports |
 | M20 — Objective fixes | complete in scope — canonical article routes, six anchors, Copy feedback |
 | M21 — Determinism recheck | complete in scope — extension tier green in repeated runs |
-| M22 — Provider catalog foundations | complete — verdict **PARTIALLY MET** (`docs/GOAL-REPORT.md`) |
+| M22 — Provider catalog foundations | complete — verdict **PARTIALLY MET** (`docs/HISTORY.md`) |
 | M23 — Expired mailbox recovery | complete — both gone-screen controls now tell the truth |
 | M24 — Automatic address recovery | complete — definitive expiry creates and persists without activation |
-| M25 — Authorized free provider expansion | **PARTIALLY MET** (`docs/GOAL-REPORT-M25.md`) — no new provider integrated |
+| M25 — Authorized free provider expansion | **PARTIALLY MET** (`docs/HISTORY.md`) — no new provider integrated |
 
 ### Open blockers (not milestones)
 
@@ -62,8 +62,8 @@ to a pass by a green test run.
    Mail.tm and Guerrilla Mail for a free client that competes with them, plus
    clarification of the "no proxy services" clause and of redistribution and
    competitive-use terms. Attribution wording and UI placement need approval.
-   No provider is advertised as SUPPORTED without it. See `docs/GOAL.md` §E and
-   `docs/GOAL-REPORT-M25.md` §§F–G.
+   No provider is advertised as SUPPORTED without it. The measured outcome and
+   the exact resume conditions are recorded in `docs/HISTORY.md` and `docs/STATE.md`.
 2. **Final visual and functional acceptance.** No test in this repository reads
    a rendered pixel's colour or position. A person must look at the built
    website and extension and accept them.
