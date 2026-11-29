@@ -38,10 +38,12 @@
 ### Task 1: Branch and measured baseline
 
 **Files:**
+
 - Modify: none (repository state only)
 - Test: none
 
 **Interfaces:**
+
 - Consumes: none
 - Produces: a pushed remote branch; baseline numbers recorded in the PR description.
 
@@ -69,11 +71,13 @@ Expected: branch exists, tree still clean.
 ### Task 2: Add the no-OpenSpec guard and falsify it
 
 **Files:**
+
 - Create: `tests/architecture/no-openspec.test.ts`
 - Modify: `tests/architecture/scan-corpus.ts` only if no shared corpus root export exists; do not duplicate roots.
 - Test: `tests/architecture/no-openspec.test.ts`
 
 **Interfaces:**
+
 - Consumes: the disposable corpus and its roots from `tests/architecture/scan-corpus.ts`.
 - Produces: `findOpenSpecReferences(root: string): string[]`, used by its own self-test and the repository guard case.
 
@@ -112,11 +116,13 @@ git commit -m "test: guard against OpenSpec references returning"
 ### Task 3: Delete OpenSpec and clean structural references
 
 **Files:**
+
 - Delete: `openspec/**` (299 files), `.agents/skills/openspec-apply-change/`, `.agents/skills/openspec-archive-change/`, `.agents/skills/openspec-explore/`, `.agents/skills/openspec-propose/`, `.agents/skills/openspec-sync-specs/`, `.agents/skills/openspec-update-change/`
 - Modify: `eslint.config.js`, `apps/web/vite.config.ts`, `.github/workflows/ci.yml` (comments and one ignore entry only)
 - Test: `tests/architecture/no-openspec.test.ts`, `pnpm verify`
 
 **Interfaces:**
+
 - Consumes: the guard from Task 2.
 - Produces: a repository with no OpenSpec directory or skills.
 
@@ -146,11 +152,13 @@ git commit -m "chore: remove OpenSpec directory and skills"
 ### Task 4: Rewrite `AGENTS.md` and scaffold Agent-kit state files
 
 **Files:**
+
 - Modify: `AGENTS.md` (replace entire content)
 - Create: `docs/STATE.md`, `docs/PLAN.md`, `docs/DECISIONS.md`, `docs/LESSONS.md`, `docs/SPEC.md`
 - Test: `pnpm test tests/architecture/provider-terms.test.ts`, `pnpm test tests/architecture/no-openspec.test.ts`
 
 **Interfaces:**
+
 - Consumes: kit templates at `~/Desktop/Agent-kit/templates/project/`; the two disclaimers from Task 1's global constraints.
 - Produces: `docs/SPEC.md` headings that Task 5's PRIVACY rows point to; a short `AGENTS.md` the provider-terms suite accepts.
 
@@ -188,11 +196,13 @@ git commit -m "docs: switch project instructions to Agent-kit workflow"
 ### Task 5: Rewrite docs and preserve the guarded headings
 
 **Files:**
+
 - Modify: every tracked text file outside `docs/superpowers/` that matches `/\bopenspec\b/i`, including `README.md`, `PRODUCT.md`, `apps/extension/README.md`, `docs/ARCHITECTURE.md`, `docs/ORCHESTRATION.md`, `docs/GOAL.md`, `docs/GOAL-REPORT.md`, `docs/GOAL-REPORT-M25.md`, `docs/DESIGN_SYSTEM.md`, `docs/PROVIDERS.md`, `docs/BRANDING.md`, `docs/PRIVACY.md`, `docs/SECURITY.md`, `docs/ROADMAP.md`, `docs/provider-research/**`, `docs/ux-reference/objective-mismatch-fixes.md`, and comments in source/test files.
 - Create: `docs/HISTORY.md`
 - Test: `tests/architecture/no-openspec.test.ts`, `privacy-disclosure.test.ts`, `security-audit.test.ts`, `branding-audit.test.ts`, `accent-inventory.test.ts`
 
 **Interfaces:**
+
 - Consumes: `docs/SPEC.md` headings from Task 4.
 - Produces: docs with no OpenSpec references outside the design/plan record, and a short history summary.
 
@@ -229,10 +239,12 @@ git commit -m "docs: remove OpenSpec citations and add Agent-kit baseline"
 ### Task 6: Retire the OpenSpec citation guards
 
 **Files:**
+
 - Modify: `tests/architecture/security-audit.test.ts`
 - Test: `tests/architecture/security-audit.test.ts`
 
 **Interfaces:**
+
 - Consumes: the rewritten `docs/SECURITY.md` from Task 5.
 - Produces: a green audit suite with an honest declared case count.
 
@@ -262,10 +274,12 @@ git commit -m "test: retire OpenSpec citation guards"
 ### Task 7: Verify on a frozen tree and open the PR
 
 **Files:**
+
 - Modify: none
 - Test: all gates
 
 **Interfaces:**
+
 - Consumes: the complete tree after Tasks 1–6.
 - Produces: recorded gate output and a PR; merge waits for user approval.
 

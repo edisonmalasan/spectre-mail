@@ -7,34 +7,34 @@ measurements, and those remain available in Git history. Behaviour now lives in
 `docs/SPEC.md`; the forward ledger and its open blockers live in
 `docs/ROADMAP.md`.
 
-| Milestone | Outcome | PRs / record |
-| --- | --- | --- |
-| M0 — Provider compatibility spike | measured both live APIs; no push transport, no proxy | `docs/PROVIDERS.md` |
-| M1 — Monorepo foundation | pnpm workspace, shared strict TypeScript, boundary rules | #1–#12 |
-| M2 — Shared domain model | normalized model, no wire format | #13–#20 |
-| M3 — Provider layer | one contract, two recorded adapters | #21–#30 |
-| M4 — Mail parsing engine | pure text → codes and links, authored corpus | #31–#41 |
-| M5 — Website core MVP | create, address, inbox, message view; polling | #42–#55 |
-| M6 — Website hardening | storage contract, persistence, removal | #56–#61 |
-| M7 — Spectral Swiss visual system | tokens, focus, motion, page sections | #62–#74 |
-| M8 — Extension foundation | MV3 manifest, worker, popup, browser tier | #75–#83 |
-| M9 — In-page email integration | address insertion, creation delegation, site mapping | #84–#95 |
-| M10 — Verification workflow | code copy/fill, notification | #96–#109 |
-| M11 — Side panel + mailbox choice | panel surface, recent mailboxes, verification state | #111–#128 |
-| M12 — Release hardening | permissions, privacy, security, branding, provider terms | #134–#152 |
-| M13 — Public beta | mailbox history, beta diagnostics; **not released** | #154–#161 |
-| M14 — Cross-browser expansion | skipped by decision; Chromium only | decision 2026-10-28 |
-| M15 — Post-beta evaluation | decided Outcome A; remains provider-powered | decision 2026-10-28 |
-| M16 — Reference investigation | full public free route set, five viewports, measured geometry | 'ux-reference' |
-| M17 — Full-page design contract | product + information regions, truthful footer | #201–#208 area |
-| M18 — Motion parity | Tooltip fade measured at 150 ms linear and reproduced | PR #189 area |
-| M19 — Independent UI comparison | 51/51 website cases, 10 routes × 5 viewports | #231–#234 |
-| M20 — Objective fixes | canonical article routes, six anchors, Copy feedback | #234 |
-| M21 — Determinism recheck | repeated extension-tier runs green | #232 |
-| M22 — Provider catalog foundations | verdict PARTIALLY MET; no candidate passed GOAL §4 | #245, #248–#254 |
-| M23 — Expired mailbox recovery | both gone-screen controls corrected | #258, #259, #261 |
-| M24 — Automatic address recovery | definitive expiry creates and persists without activation | #263, #264 |
-| M25 — Free provider expansion | PARTIALLY MET; no new provider integrated | #268–#272 |
+| Milestone                          | Outcome                                                       | PRs / record        |
+| ---------------------------------- | ------------------------------------------------------------- | ------------------- |
+| M0 — Provider compatibility spike  | measured both live APIs; no push transport, no proxy          | `docs/PROVIDERS.md` |
+| M1 — Monorepo foundation           | pnpm workspace, shared strict TypeScript, boundary rules      | #1–#12              |
+| M2 — Shared domain model           | normalized model, no wire format                              | #13–#20             |
+| M3 — Provider layer                | one contract, two recorded adapters                           | #21–#30             |
+| M4 — Mail parsing engine           | pure text → codes and links, authored corpus                  | #31–#41             |
+| M5 — Website core MVP              | create, address, inbox, message view; polling                 | #42–#55             |
+| M6 — Website hardening             | storage contract, persistence, removal                        | #56–#61             |
+| M7 — Spectral Swiss visual system  | tokens, focus, motion, page sections                          | #62–#74             |
+| M8 — Extension foundation          | MV3 manifest, worker, popup, browser tier                     | #75–#83             |
+| M9 — In-page email integration     | address insertion, creation delegation, site mapping          | #84–#95             |
+| M10 — Verification workflow        | code copy/fill, notification                                  | #96–#109            |
+| M11 — Side panel + mailbox choice  | panel surface, recent mailboxes, verification state           | #111–#128           |
+| M12 — Release hardening            | permissions, privacy, security, branding, provider terms      | #134–#152           |
+| M13 — Public beta                  | mailbox history, beta diagnostics; **not released**           | #154–#161           |
+| M14 — Cross-browser expansion      | skipped by decision; Chromium only                            | decision 2026-10-28 |
+| M15 — Post-beta evaluation         | decided Outcome A; remains provider-powered                   | decision 2026-10-28 |
+| M16 — Reference investigation      | full public free route set, five viewports, measured geometry | 'ux-reference'      |
+| M17 — Full-page design contract    | product + information regions, truthful footer                | #201–#208 area      |
+| M18 — Motion parity                | Tooltip fade measured at 150 ms linear and reproduced         | PR #189 area        |
+| M19 — Independent UI comparison    | 51/51 website cases, 10 routes × 5 viewports                  | #231–#234           |
+| M20 — Objective fixes              | canonical article routes, six anchors, Copy feedback          | #234                |
+| M21 — Determinism recheck          | repeated extension-tier runs green                            | #232                |
+| M22 — Provider catalog foundations | verdict PARTIALLY MET; no candidate passed GOAL §4            | #245, #248–#254     |
+| M23 — Expired mailbox recovery     | both gone-screen controls corrected                           | #258, #259, #261    |
+| M24 — Automatic address recovery   | definitive expiry creates and persists without activation     | #263, #264          |
+| M25 — Free provider expansion      | PARTIALLY MET; no new provider integrated                     | #268–#272           |
 
 ## Corrections worth carrying
 

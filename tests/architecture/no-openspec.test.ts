@@ -96,18 +96,22 @@ test(
   SCAN_TIMEOUT_MS,
 );
 
-test("a planted reference is named by the reader", () => {
-  const planted = join(CORPUS, "tests", "architecture", "__openspec-probe.ts");
-  try {
-    writeFileSync(planted, "const note = 'openspec/specs/thing.md';\n", "utf8");
-    expect(
-      findOpenSpecReferences(CORPUS),
-      "the planted reference was not named by the reader the case above uses",
-    ).toContain("tests/architecture/__openspec-probe.ts");
-  } finally {
-    rmSync(planted, { force: true });
-  }
-}, SCAN_TIMEOUT_MS);
+test(
+  "a planted reference is named by the reader",
+  () => {
+    const planted = join(CORPUS, "tests", "architecture", "__openspec-probe.ts");
+    try {
+      writeFileSync(planted, "const note = 'openspec/specs/thing.md';\n", "utf8");
+      expect(
+        findOpenSpecReferences(CORPUS),
+        "the planted reference was not named by the reader the case above uses",
+      ).toContain("tests/architecture/__openspec-probe.ts");
+    } finally {
+      rmSync(planted, { force: true });
+    }
+  },
+  SCAN_TIMEOUT_MS,
+);
 
 test("AGENTS.md stays short and keeps the two disclaimers", () => {
   const lines = readFileSync(join(CORPUS, "AGENTS.md"), "utf8").split(/\r?\n/);

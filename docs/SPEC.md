@@ -105,6 +105,7 @@ success nor safety can be promised.
 **Part B — technical notes (agent detail)**
 
 ### Design
+
 The product is layered: provider adapter, normalized domain, parser, storage,
 client. Each layer is only useful once the one below it exists and is verified.
 Both clients consume the same shared packages; neither names a provider wire
@@ -113,12 +114,14 @@ with one breakpoint, one column for reading and token-driven values in both
 declared schemes.
 
 ### Data
+
 The website uses two IndexedDB stores written in one transaction, so a mailbox is
 never in one store and absent from the other. The extension uses four keys in
 `chrome.storage.local`. The hostname association holds a hostname and a mailbox
 id; the seen-message record holds ids only — no sender, subject or body.
 
 ### Interfaces
+
 `MailProvider` is the single provider contract and has no subscription method.
 `SpectreStorage`, `SpectreMailboxes` and `SpectreSiteAssociations` are the storage
 contracts. Presentational code reaches a session through `packages/mailbox`, and
@@ -126,6 +129,7 @@ the content script reaches storage through the platform module already owning th
 extension global.
 
 ### Edge cases
+
 A dead provider session is recognised by a top-level error, a non-array listing,
 or an echoed address that disagrees; an absent address is not evidence of death.
 A blocked IndexedDB removal rejects rather than waiting, because the wait ends
@@ -133,6 +137,7 @@ when some other tab closes. A lookup that fails is absorbed while a collection
 read that fails is reported, because the two answer different questions.
 
 ### Security
+
 Message text is never rendered as HTML and content types are not trusted. The
 extension declares four permissions, each tied to a visible feature, and host
 permissions are limited to the two provider origins in wildcard path form. No
@@ -140,6 +145,7 @@ credential crosses a message boundary that does not need it. No test contacts a
 live provider; the two quarantined probes are the only live calls in the tree.
 
 ### Standards applied
+
 - WCAG contrast arithmetic: declared colour pairs meet their declared threshold
   in both schemes (computed in `packages/ui/src/pairs.test.ts`).
 - Chromium accessibility tree: landmark and operability claims are read from the
@@ -148,6 +154,7 @@ live provider; the two quarantined probes are the only live calls in the tree.
   property with a context, an action and an outcome.
 
 ### Citation anchors
+
 The six headings above resolve to these slugs: `#no-spectremail-operated-server`,
 `#no-account-or-sign-up`, `#no-third-party-assets`,
 `#only-the-hostname-of-the-page-beside-the-extension`,

@@ -62,13 +62,13 @@ insufficient. They are recorded here rather than silently counted as passing.
 
 | Item                                     | Status             | Evidence                                                                                                                                                                     |
 | ---------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M17 design-contract migration archived          | PASS               | `archive/2026-11-21-m17-design-contract-migration/`, 9 files R100, 16 specs validate                                                                                         |
-| No active changes                        | PASS               | the change-state ledger → No active changes                                                                                                                                          |
-| No delta-only headings in promoted specs | PASS               | grep over `docs/SPEC.md`                                                                                                                                                  |
+| M17 design-contract migration archived   | PASS               | `archive/2026-11-21-m17-design-contract-migration/`, 9 files R100, 16 specs validate                                                                                         |
+| No active changes                        | PASS               | the change-state ledger → No active changes                                                                                                                                  |
+| No delta-only headings in promoted specs | PASS               | grep over `docs/SPEC.md`                                                                                                                                                     |
 | `pnpm verify` on final tree              | PASS               | exit 0, 1440 tests / 79 files                                                                                                                                                |
 | Website / extension browser tiers        | PASS / recorded    | 48/48 website; extension 108–109/109 with isolated-passing flakes                                                                                                            |
 | No proxy, backend, key, invented domain  | PASS               | code + `docs/superpowers/specs/2026-11-20-provider-domain-research.md`                                                                                                       |
-| M18/M19/M20 feature lifecycle           | APPROVED DEVIATION | no spec-level behavior change: M17's only-observed-motion rule already governs M18; M19/M20 are verification-only. No change to archive; recorded rather than inventing one. |
+| M18/M19/M20 feature lifecycle            | APPROVED DEVIATION | no spec-level behavior change: M17's only-observed-motion rule already governs M18; M19/M20 are verification-only. No change to archive; recorded rather than inventing one. |
 
 ## D. Handoff verdict
 

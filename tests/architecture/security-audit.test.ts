@@ -1085,49 +1085,53 @@ test("this file contains no pattern beyond the declared three", () => {
   ).toEqual(["/never-a-claim[0-9]+/g"]);
 });
 
-test("this file shares no reader with the other two architecture suites", () => {
-  // **Two checks, because the two claims have different shapes.** An *import specifier* is a string and
-  // is read as one; a *function body* is code and is compared whole, which catches a copy as well as an
-  // import — a shared body is a shared reader wearing a different name.
-  expect(
-    importedSpecifiersIn(AUDIT_SOURCE).filter((specifier) =>
-      OTHER_SUITE_MODULES.some((name) => specifier.endsWith(name)),
-    ),
-    "this file imports from an architecture suite it must share no reader with",
-  ).toEqual([]);
+test(
+  "this file shares no reader with the other two architecture suites",
+  () => {
+    // **Two checks, because the two claims have different shapes.** An *import specifier* is a string and
+    // is read as one; a *function body* is code and is compared whole, which catches a copy as well as an
+    // import — a shared body is a shared reader wearing a different name.
+    expect(
+      importedSpecifiersIn(AUDIT_SOURCE).filter((specifier) =>
+        OTHER_SUITE_MODULES.some((name) => specifier.endsWith(name)),
+      ),
+      "this file imports from an architecture suite it must share no reader with",
+    ).toEqual([]);
 
-  const otherBodies = OTHER_SUITE_SOURCES.flatMap(functionBodiesIn);
-  expect(
-    functionBodiesIn(AUDIT_SOURCE).filter((body) => otherBodies.includes(body)),
-    "function bodies in this file that are byte-identical to one in another architecture suite",
-  ).toEqual([]);
+    const otherBodies = OTHER_SUITE_SOURCES.flatMap(functionBodiesIn);
+    expect(
+      functionBodiesIn(AUDIT_SOURCE).filter((body) => otherBodies.includes(body)),
+      "function bodies in this file that are byte-identical to one in another architecture suite",
+    ).toEqual([]);
 
-  // **Both controls, through the same functions the assertions above use.** A control that calls the
-  // reader is not a control on the assertion; it is a second use of the same reader, and a mutation of
-  // the first is invisible to it. **The planted import is a type-only import on purpose**, so it is
-  // erased before the file runs and the case reaches its assertion rather than failing to collect —
-  // a mutation that stopped the file loading would be caught, but not by the assertion it is aimed at.
-  const plantedImport = `import type { BoundariesViolations } from "./${OTHER_SUITE_MODULES[0]}";`;
-  expect(
-    importedSpecifiersIn(plantedImport),
-    "the planted import specifier is not read by the reader the assertion above uses",
-  ).toEqual(["./boundaries.test"]);
+    // **Both controls, through the same functions the assertions above use.** A control that calls the
+    // reader is not a control on the assertion; it is a second use of the same reader, and a mutation of
+    // the first is invisible to it. **The planted import is a type-only import on purpose**, so it is
+    // erased before the file runs and the case reaches its assertion rather than failing to collect —
+    // a mutation that stopped the file loading would be caught, but not by the assertion it is aimed at.
+    const plantedImport = `import type { BoundariesViolations } from "./${OTHER_SUITE_MODULES[0]}";`;
+    expect(
+      importedSpecifiersIn(plantedImport),
+      "the planted import specifier is not read by the reader the assertion above uses",
+    ).toEqual(["./boundaries.test"]);
 
-  const donorBody = functionBodiesIn(OTHER_SUITE_SOURCES[0] ?? "")[0] ?? "";
-  expect(donorBody, "no donor body was found to plant").not.toBe("");
-  expect(
-    functionBodiesIn(`${AUDIT_SOURCE}\nfunction planted()${donorBody}\n`).filter((body) =>
-      otherBodies.includes(body),
-    ),
-    "the planted body is not reported by the reader the assertion above uses",
-  ).toHaveLength(1);
+    const donorBody = functionBodiesIn(OTHER_SUITE_SOURCES[0] ?? "")[0] ?? "";
+    expect(donorBody, "no donor body was found to plant").not.toBe("");
+    expect(
+      functionBodiesIn(`${AUDIT_SOURCE}\nfunction planted()${donorBody}\n`).filter((body) =>
+        otherBodies.includes(body),
+      ),
+      "the planted body is not reported by the reader the assertion above uses",
+    ).toHaveLength(1);
 
-  // **And the suites are non-empty**, or the two assertions above would be satisfied by an empty corpus.
-  expect(OTHER_SUITE_SOURCES.length, "no other suite was read to compare against").toBe(2);
-  expect(otherBodies.length, "the other two suites declare no function to share").toBeGreaterThan(
-    0,
-  );
-}, CASE_COUNT_TIMEOUT_MS);
+    // **And the suites are non-empty**, or the two assertions above would be satisfied by an empty corpus.
+    expect(OTHER_SUITE_SOURCES.length, "no other suite was read to compare against").toBe(2);
+    expect(otherBodies.length, "the other two suites declare no function to share").toBeGreaterThan(
+      0,
+    );
+  },
+  CASE_COUNT_TIMEOUT_MS,
+);
 
 test("the boundary suite's assertion count is declared, and the count moved when a case was added", () => {
   // **The count is read out of `boundaries.test.ts` itself**, through this file's own parser, rather

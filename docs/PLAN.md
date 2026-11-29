@@ -1,4 +1,5 @@
 # Plan: consolidate project instructions
+
 Spec: SPEC.md (whole document) · Updated: 2026-11-30
 
 Each task: what, files, verify step, owner (lead | worker layer).
