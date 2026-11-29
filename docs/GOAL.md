@@ -8,7 +8,7 @@
 
 ## 1. Start from the verified repository, not the old prompt
 
-Inspect the current `main` tree, `AGENTS.md`, `PRODUCT.md`, `DESIGN.md`, `docs/ROADMAP.md`, `docs/GOAL.md`, `docs/GOAL-REPORT.md`, `docs/ORCHESTRATION.md`, `docs/PROVIDERS.md`, `docs/provider-research/*`, approved OpenSpec capabilities, active changes, current provider adapters, client configurations and recent PRs.
+Inspect the current `main` tree, `AGENTS.md`, `PRODUCT.md`, `DESIGN.md`, `docs/ROADMAP.md`, `docs/GOAL.md`, `docs/GOAL-REPORT.md`, `docs/ORCHESTRATION.md`, `docs/PROVIDERS.md`, `docs/provider-research/*`, the current baseline in `docs/SPEC.md`, the plan and state in `docs/PLAN.md` and `docs/STATE.md`, current provider adapters, client configurations and recent PRs.
 
 Do **not** repeat the completed M16–M24 programmes. Reconfirm their status from code and Git.
 
@@ -49,7 +49,7 @@ The existing `docs/provider-research/dropmail.md` records a technically promisin
 - `PROHIBITED` — terms explicitly disallow the planned integration.
 - `TECHNICALLY BLOCKED` — required operations cannot run within the selected client under approved architecture.
 
-A documentation page explicitly inviting third-party browser extensions is significant evidence; analyze it carefully rather than reflexively marking all unspecified competitor wording forbidden. **Do not substitute inference for a required legal permission or override current OpenSpec policy.** If permission remains ambiguous, seek written clarification instead of shipping the provider.
+A documentation page explicitly inviting third-party browser extensions is significant evidence; analyze it carefully rather than reflexively marking all unspecified competitor wording forbidden. **Do not substitute inference for a required legal permission or override current repository policy.** If permission remains ambiguous, seek written clarification instead of shipping the provider.
 
 ### DropMail preintegration spike (isolated and bounded)
 
@@ -57,7 +57,7 @@ Run a safe, quarantined **technical** proof using a user-controlled free test to
 
 Check Chrome's `identity.getRedirectURL` / `identity.launchWebAuthFlow` with DropMail's documented OAuth dynamic registration, redirect allowlist, PKCE verifier/challenge, token exchange, revocation/expiry and browser-session restoration. **Do not assume** a `chrome-extension://` callback is accepted; Chrome's generated `https://<extension-id>.chromiumapp.org/*` callback must be tested with the actual provider. Test in a real unpacked Chromium extension, not Node alone.
 
-Use per-user tokens through OAuth. Never place a single shared secret/token in shipped code, URLs, logs, committed files or browser-visible global state. Store tokens with the repository's approved storage contract and protect them from content scripts and page origins. Request only narrowly necessary host/identity permissions through an approved OpenSpec/permissions review.
+Use per-user tokens through OAuth. Never place a single shared secret/token in shipped code, URLs, logs, committed files or browser-visible global state. Store tokens with the repository's approved storage contract and protect them from content scripts and page origins. Request only narrowly necessary host/identity permissions through an approved permissions review.
 
 Validate the exact GraphQL requests, schema, health status, free/rotating domains, creation, session expiry, restore key, polling/list/read behavior and error mapping. Limit calls, avoid quotas/captcha bypass, and keep test recordings redacted.
 
@@ -76,7 +76,7 @@ Keep a dated per-client decision matrix with official URLs, precise terms langua
 
 ## 5. Implementation only after gates pass
 
-For every approved provider, follow the full OpenSpec lifecycle **Explore → Propose → Apply → Verify → Sync → Archive**. The worker should extend the existing shared `MailProvider` / domain catalog, not invent a parallel provider system.
+For every approved provider, take the work through the Agent-kit `feature` flow and record its acceptance criteria in `docs/SPEC.md` and its state in `docs/PLAN.md` and `docs/STATE.md`. The worker should extend the existing shared `MailProvider` / domain catalog, not invent a parallel provider system.
 
 Required behavior:
 
@@ -103,7 +103,7 @@ Discover native T3 Code capabilities (`orchestrator_capabilities`) and delegate 
 - Worker C — Mail.gw reachability/terms plus existing Mail.tm attribution/permissions review.
 - Worker D — independent architecture, security and testing review when artifacts exist.
 
-Workers must provide exact evidence, files touched, commit SHA, PR and blockers. Do not simulate native delegation, edit app code directly on `main`, let workers modify shared OpenSpec requirements concurrently, or merge without reviewed CI. Integrate through the repository's existing merge-commit PR workflow; clean up worktrees only when safe.
+Workers must provide exact evidence, files touched, commit SHA, PR and blockers. Do not simulate native delegation, edit app code directly on `main`, let workers modify the shared `docs/SPEC.md` baseline concurrently, or merge without reviewed CI. Integrate through the repository's existing merge-commit PR workflow; clean up worktrees only when safe.
 
 Resolve routine technical blockers autonomously. Escalate to the owner only when a provider response, user-owned credentials, a significant policy/architecture change, or final subjective acceptance is genuinely needed. Continue other independent work while one provider is pending.
 
@@ -117,7 +117,7 @@ Record a **separate PASS / FAIL / BLOCKED / NOT VERIFIED** for each provider and
 4. Secure per-user OAuth/token flow where needed; no packaged privileged shared secrets.
 5. Contract tests for create/auth/restore/list/read, pagination/health/expiry, 429/5xx, malformed content, concurrency and fallback.
 6. Actual incoming email from an authorized external sender for the integration's delivery claim, or `LIVE DELIVERY NOT VERIFIED` if not performed.
-7. Current `pnpm verify`, OpenSpec validation, architecture constraints, website/extension browser tests, and UI screenshot/regression review with **actual command outputs**. Record timeouts/flakes separately; do not invent a pass.
+7. Current `pnpm verify`, `docs/SPEC.md` criteria, architecture constraints, website/extension browser tests, and UI screenshot/regression review with **actual command outputs**. Record timeouts/flakes separately; do not invent a pass.
 8. PR/CI history, implementation trace, security/attribution changes, human-dependent permission decisions, and remaining risks.
 
 **M25 outcome is one of:**

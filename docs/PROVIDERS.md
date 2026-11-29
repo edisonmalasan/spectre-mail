@@ -19,13 +19,12 @@
 > evidence are labelled as such.
 >
 > **What follows from this document.** These are measurements, not requirements.
-> The behaviours they imply are specified separately in the `provider-abstraction`
-> capability (`openspec/specs/provider-abstraction/spec.md`), which states the
-> corrected per-client roles and turns each measured constraint below — untrustworthy
-> content type, no working push transport, `1; w=60` account creation, the wildcard
-> host-permission form, and the absent mailbox TTL — into a requirement. Where this
-> document and that spec disagree, the spec governs the implementation and this
-> document is the evidence behind it.
+> The behaviours they implied are recorded separately in the provider section of
+> `docs/SPEC.md`, which states the corrected per-client roles and turned each measured
+> constraint below — untrustworthy content type, no working push transport,
+> `1; w=60` account creation, the wildcard host-permission form, and the absent
+> mailbox TTL — into a requirement. Where this document and that baseline disagree,
+> the baseline governs the implementation and this document is the evidence behind it.
 
 ---
 
@@ -1226,7 +1225,8 @@ all three suites and a boundary assertion fails the build if that changes.
 ## 6. Consequences for the roadmap
 
 Recorded here so the plan is not silently built on disproven assumptions. The
-decisions themselves belong to an OpenSpec change, not to this document.
+decisions themselves belong to `docs/SPEC.md` and the project's planned work, not
+to this document.
 
 1. **Provider roles have been re-decided** (maintainer decision, 2026-10-02):
    the website is **Guerrilla Mail only**, and the extension is **Mail.tm

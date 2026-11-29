@@ -4,9 +4,9 @@ This document records where code lives in SpectreMail and why. The rules here ar
 enforced by `tests/architecture/boundaries.test.ts`, not merely documented — see
 [Enforcement](#enforcement).
 
-The behavioural source of truth is the OpenSpec capability specs under
-`openspec/specs/`. This document explains the code layout those specs describe; it
-does not override them.
+The behavioural source of truth is `docs/SPEC.md`, the current behavioural baseline
+and its acceptance criteria. This document explains the code layout that baseline
+describes; it does not override it.
 
 ---
 
@@ -898,8 +898,6 @@ that sentence is its approved Purpose, and it is why the roadmap's assignment of
 - `docs/PRIVACY.md`, `docs/SECURITY.md`, `docs/BRANDING.md`, `docs/DESIGN_SYSTEM.md` and
   `docs/BROWSERS.md` — the record each of those subjects is measured against, kept as their
   own documents because each answers a different question from this one.
-- `openspec/specs/provider-abstraction/spec.md` — the provider capability contract
-  (live).
-- `openspec/specs/monorepo-foundation/spec.md` — the layout and boundary contract.
-- `openspec/specs/build-and-verification/spec.md` — the toolchain contract.
-- `openspec/specs/shared-domain-model/spec.md` — the domain model contract (live).
+- `docs/SPEC.md` - the behavioural baseline these contracts now live in: the provider
+  contract, the layout and boundary rules, the verification gates and the domain
+  model.

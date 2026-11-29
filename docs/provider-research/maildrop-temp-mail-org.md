@@ -4,7 +4,7 @@
 **Researcher:** research worker, branch `research/maildrop-temp-mail-org` (isolated worktree).
 **Scope:** two candidates only — Maildrop (`docs.maildrop.cc` / `api.maildrop.cc` / `maildrop.cc`) and the **official** Temp-Mail.org (`temp-mail.org` / Privatix RapidAPI listing). `temp-mail.io`, `tempmail.lol`, `tmailor.com` and other similarly named services are **not** covered here; they are explicitly out of this worker's ownership and must not be conflated with `temp-mail.org`.
 
-**Authoritative frames used:** `docs/GOAL.md` §§1, 3, 4, 8; `docs/ORCHESTRATION.md` §2; `AGENTS.md` (read-only). No product code, `docs/PROVIDERS.md`, OpenSpec artifact, roadmap, workflow, design record or token file was edited.
+**Authoritative frames used:** `docs/GOAL.md` §§1, 3, 4, 8; `docs/ORCHESTRATION.md` §2; `AGENTS.md` (read-only). No product code, `docs/PROVIDERS.md`, working document, roadmap, workflow, design record or token file was edited.
 
 **Evidence rules applied:** every claim below names its official source URL and retrieval date, and either quotes the source verbatim or reproduces verbatim command/tool output. Node-only fetches are labelled as such and are **not** used as browser evidence. Third-party sources (a GitHub client) are labelled and used only to discover a host for measurement, never as a permission grant. No account, signup, API key, CAPTCHA, paywall or quota was created or bypassed; at most one bounded read of a _documented public example mailbox_ was made, and no mailbox was provisioned during this research.
 
@@ -255,7 +255,7 @@ Also captured: _"This API purpose is to automate QA tasks of the registration pr
 - **No per-plan numeric quotas or attribution clauses for the RapidAPI API** — those sit behind sign-in and were not guessed.
 - **No formal Maildrop ToS** was located; the developer-invitation text is marketing, and competitive-repackaging permission is REVIEW REQUIRED.
 - **Terms can change.** Every quoted term/price is a 2026-11-22 reading and should be re-read before any integration decision.
-- This worker **owns only this report file**. No product code, tests, `docs/PROVIDERS.md`, AGENTS.md, ROADMAP, OpenSpec artifact, workflow, design record or token file was modified.
+- This worker **owns only this report file**. No product code, tests, `docs/PROVIDERS.md`, AGENTS.md, ROADMAP, working document, workflow, design record or token file was modified.
 
 ---
 

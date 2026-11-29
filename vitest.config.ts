@@ -61,12 +61,11 @@ import { defineConfig } from "vitest/config";
  * Playwright dependency graph into every root install and make it importable — the
  * one change that would undo M1's central boundary decision. Widening this file's
  * `include` has no such effect, which is exactly why the two must be reasoned about
- * separately. See `design.md` D8 in the `shared-domain-model` change.
+ * separately. See `docs/ARCHITECTURE.md`.
  *
  * `passWithNoTests` is off, so a run that collects nothing fails rather than
  * reporting success. That is what makes the glob above a real assertion: a typo in
- * it cannot quietly reduce coverage to nothing. See
- * `openspec/specs/build-and-verification/spec.md`.
+ * it cannot quietly reduce coverage to nothing. See `docs/SPEC.md`.
  */
 export default defineConfig({
   test: {
@@ -95,7 +94,7 @@ export default defineConfig({
      * and a difference **fails the run** and names the paths. **A check that runs inside the
      * thing it checks runs after the damage** — so this is here, and not in a test.
      *
-     * See `openspec/specs/build-and-verification/spec.md`.
+     * See `docs/SPEC.md`.
      */
     globalSetup: "tests/architecture/global-setup.ts",
   },

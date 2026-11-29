@@ -44,7 +44,7 @@ that as an unmet criterion rather than a completed one.
 1. **No provider wire format.** The extension reaches providers through
    `@spectre-mail/providers`. A provider JSON field name fails the build.
 2. **Mail.tm is primary, Guerrilla Mail is fallback** for this client, per
-   `openspec/specs/provider-abstraction/spec.md`. The website's single-provider setup is not
+   `docs/SPEC.md` and `docs/PROVIDERS.md` §2. The website's single-provider setup is not
    this client's setup.
 3. **Host permissions use the wildcard path form.** `https://api.mail.tm/*` is required;
    `https://api.mail.tm` silently grants nothing. This is measured — see

@@ -3,7 +3,7 @@
 **Report date:** 2026-11-22 (all live retrievals and probes below carry their own UTC timestamp).
 **Role:** research worker; this file is the only repository file I own or edited.
 **Base:** `main` + the GOAL commit (`e825355`); branch `research/guerrilla-mailtm`.
-**Authority:** `AGENTS.md` (protected paths), `docs/GOAL.md` §§3, 8, `docs/ORCHESTRATION.md` §2. I did **not** edit `docs/PROVIDERS.md`, product code, OpenSpec artifacts, the roadmap, `AGENTS.md`, CI, design records, or another worker's report.
+**Authority:** `AGENTS.md` (protected paths), `docs/GOAL.md` §§3, 8, `docs/ORCHESTRATION.md` §2. I did **not** edit `docs/PROVIDERS.md`, product code, working documents, the roadmap, `AGENTS.md`, CI, design records, or another worker's report.
 
 ## 0. Evidence rules applied
 

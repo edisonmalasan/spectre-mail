@@ -47,7 +47,6 @@ export default tseslint.config(
       "**/test-results/**",
       "**/playwright-report/**",
       "tests/provider-spike/**",
-      "openspec/changes/archive/**",
     ],
   },
 

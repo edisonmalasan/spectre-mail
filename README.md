@@ -8,8 +8,8 @@ extension, both talking to the same provider abstraction.
 
 **Both clients exist and neither is published.** The repository holds a working website and a working
 Chromium extension over one shared provider abstraction, the shared packages they are built from, the
-measured provider research those were written against, and the OpenSpec specifications that constrain
-them. **Nothing is deployed and the extension is not listed**: it loads unpacked from
+measured provider research those were written against, and the behavioural baseline in `docs/SPEC.md`
+that constrains them. **Nothing is deployed and the extension is not listed**: it loads unpacked from
 `apps/extension/dist`. **Two of the things a release needs are decisions this repository cannot make
 for itself** — where the website is hosted, and whose developer account publishes the extension — so
 **no deployment, hosting or publishing job exists or is planned for V1.** What the repository does own
@@ -70,8 +70,8 @@ never had.
 | **total**                |      **200** |   **666** | **fifteen capabilities**            |
 
 **Every figure in that table was re-derived on 2026-11-20, after `release-packaging`'s sync**, by
-counting `### Requirement:` and `#### Scenario:` across `openspec/specs/`, not carried over from a
-previous claim — **and it was stale again in three rows.** It read **196 requirements and 652
+counting requirement and scenario headings in the capability specs that existed then, not carried
+over from a previous claim - **and it was stale again in three rows.** It read **196 requirements and 652
 scenarios** and the tree holds **200 and 666**: `release-packaging` promoted one `MODIFIED` block in
 `extension-client` (which replaces rather than adds) plus two `ADDED` there (**+2 requirements,
 +8 scenarios**), one `ADDED` in `website-client` (**+1, +3**) and one `ADDED` in
@@ -82,6 +82,10 @@ capabilities and 99 requirements** when it was first corrected, then **fourteen 
 requirements and 446 scenarios** while **missing `privacy-disclosure` altogether**. **A count nobody
 re-ran is a count nobody checked**, and a table that carries a count per row is fifteen chances to
 be wrong in the file a reader meets first.
+
+**Those capability specs are retired.** The counts above are kept as a measurement of the tree at
+that date, not as a description of files that still exist; `docs/SPEC.md` is the present behavioural
+baseline and `docs/HISTORY.md` records how the milestones reached it.
 
 **And nothing checks this table.** Every other figure in this repository that matters has an
 instrument; this one has a reader who happened to count. **That is recorded rather than fixed**,
@@ -433,10 +437,10 @@ docs/
   ARCHITECTURE.md      where code lives and why
   BROWSERS.md          what one engine was measured doing, and what was not measured
   PROVIDERS.md         measured provider evidence
-  ROADMAP.md           the milestone plan
-openspec/
-  specs/               live capability specs
-  changes/             active and archived changes
+  ROADMAP.md           the forward milestone ledger and its open blockers
+  HISTORY.md           compact completed-milestone summary
+  SPEC.md              current behavioural baseline
+  STATE.md PLAN.md DECISIONS.md LESSONS.md   Agent-kit working state
 tests/
   architecture/        boundary enforcement
   provider-spike/      the M0 measurement harness — NOT a workspace member
@@ -517,7 +521,6 @@ boundary assertion enforces that in both directions.
 | `pnpm dev:web`                       | The website dev server starts and serves the app on `127.0.0.1:5173`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | That a real browser can reach Guerrilla Mail.                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `pnpm spike:selftest`                | The M0 harness records outcomes correctly and writes its artifacts.                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Anything about real providers — it issues zero network requests.                                                                                                                                                                                                                                                                                                                                                                                               |
 | `pnpm verify`                        | typecheck + lint + format + test + build all pass in sequence, **with no browser installed** — measured by pointing `PLAYWRIGHT_BROWSERS_PATH` at an empty directory.                                                                                                                                                                                                                                                                                                                                                                        | The browser tier. It is deliberately not run here, because `build-and-verification` requires `verify` to work without one.                                                                                                                                                                                                                                                                                                                                     |
-| `openspec validate --specs --strict` | The live capability specs are internally consistent.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | That the implementation matches them.                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 ### What the browser tier is, and what it is not
 
@@ -638,39 +641,39 @@ The browser tier closed the storage-path gap and **did not close these**:
 ## Development workflow
 
 `main` is the integration branch. Planned work never goes directly onto `main`.
-Every OpenSpec stage uses its own remote branch and a pull request, merged with a
-**merge commit** — not squash, not rebase.
+Every change uses its own remote branch and a pull request, merged with a
+**merge commit** - not squash, not rebase.
 
 Branch naming is by technical scope:
 
 ```text
-docs/<scope>-proposal      proposal / planning artifacts
+docs/<scope>               documentation and planning
 feat/<scope>               feature implementation
 fix/<scope>                bug fix
 refactor/<scope>           behaviour-preserving restructuring
 test/<scope>               tests or technical validation
-docs/<scope>-spec-sync     syncing a delta spec back to the main specs
-chore/archive-<scope>      archiving a completed change
+chore/<scope>              repository maintenance
 ```
 
 Commits use [Conventional Commits](https://www.conventionalcommits.org/):
 `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`.
 
-### OpenSpec
+### Agent-kit workflow
 
-Nontrivial behavioural and architectural changes are specified before they are
-implemented. The cycle is:
+Nontrivial behavioural and architectural changes are described before they are
+implemented. The working documents are:
 
 ```text
-Explore -> Propose -> Apply -> Verify -> Sync -> Archive
+docs/SPEC.md       current behaviour and acceptance criteria
+docs/PLAN.md       the current plan
+docs/STATE.md      where the work stands
+docs/DECISIONS.md  decisions made and why
+docs/LESSONS.md    findings worth carrying forward
 ```
 
-```bash
-openspec list                            # active changes
-openspec status --change <name>          # artifact progress
-openspec validate <name> --strict        # artifact consistency
-openspec validate --specs --strict       # live capability specs
-```
+Use the `feature` skill for implementation and boot/save to load and record
+state. Each slice is bounded: it changes one part of the product and its
+acceptance criteria are added to `docs/SPEC.md` in the same change.
 
 ### Relationship to the roadmap
 
@@ -684,11 +687,10 @@ is deployed and whether the extension is listed — and the roadmap's own §33.2
 rather than leaving them to be inferred from a green test run. **No deployment, hosting or release
 pipeline exists or is planned for V1**, and the extension loads unpacked from `apps/extension/dist`.
 
-OpenSpec changes are **bounded implementation units**, not milestones. The roadmap
-says _what_ the program does and in what order; an OpenSpec change specifies _how_
-one coherent piece of it behaves. The roadmap is the plan, OpenSpec is the
-specification, and the capability specs under `openspec/specs/` are the
-behavioural source of truth when the two disagree.
+Agent-kit features are **bounded implementation units**, not milestones. The roadmap
+says _what_ the program does and in what order; `docs/SPEC.md` says _how_ the current
+product behaves, and is the behavioural source of truth when the two disagree.
+`docs/HISTORY.md` keeps a compact record of completed milestones and their PRs.
 
 ---
 
