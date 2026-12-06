@@ -199,10 +199,17 @@ const WEBSITE_HOVER: readonly string[] = [
   ".control--primary:hover:not(:disabled)",
 ];
 
-/** The extension's hover shapes, already guarded and already in the declared form. */
+/**
+ * The extension's hover shapes, already guarded and already in the declared form.
+ *
+ * The removal confirm joins this set with D9(a): its hover redeclares the danger pair rather than
+ * emptying to the sunken surface under a danger label, so the shape is declared here exactly as
+ * the primary's is — an exact set both ways, so dropping its rule goes red naming it.
+ */
 const EXTENSION_HOVER: readonly string[] = [
   ".control:hover:not(:disabled)",
   ".control--primary:hover:not(:disabled)",
+  ".panel__removal-confirm:hover:not(:disabled)",
 ];
 
 /** The shadow sheet's hover shapes, on the generic button and on the dismiss. */
@@ -293,5 +300,18 @@ describe("hover gating", () => {
       primary.declarations.get("color"),
       "extension: .control--primary:hover returns the label to the primary ink",
     ).toBe("var(--ink-primary)");
+
+    // **The removal confirm does not empty on hover (D9(a))**: `.control:hover` above would paint
+    // the sunken fill under its danger label, a pair `pairs.ts` does not register, so its own
+    // gated rule redeclares the registered danger pair whole.
+    const confirm = ruleOf(rules, "extension", ".panel__removal-confirm:hover:not(:disabled)");
+    expect(
+      confirm.declarations.get("background"),
+      "extension: .panel__removal-confirm:hover keeps the --surface-danger fill",
+    ).toBe("var(--surface-danger)");
+    expect(
+      confirm.declarations.get("color"),
+      "extension: .panel__removal-confirm:hover keeps the --ink-danger label",
+    ).toBe("var(--ink-danger)");
   });
 });
