@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-06 · Branch: main · Last commit: `3221ffd` Merge pull request #284 from edisonmalasan/fix/picker-and-design-restyle
+Updated: 2026-12-06 · Branch: main · Last commit: `ef9abea` Merge pull request #285 from edisonmalasan/fix/opacity-text-pairs
 
 ## Now
 
@@ -25,15 +25,14 @@ in `docs/HISTORY.md`. Project routing lives in `.agent-kit/local/` (see Done).
   busy/quiet separation + declared danger-on-console pair (6.88:1 both schemes).
 - Fix stages 7-8 merged (PRs #283-284): destructive-confirm differentiation,
   inline domain picker with focus return, CSS restyled back to DESIGN.md.
+- Audit leftover R9 merged (PR #285): opacity-dimmed console text now uses the
+  declared `ink-secondary-on-console` pair (7.28:1 both schemes, advisor
+  ruling B), preserving supporting-text hierarchy inside the pair regimen.
 
 ## Next
 
-1. Commit the `.agent-kit` project settings and the `AGENTS.md` routing edit,
-   currently uncommitted, once approved.
-2. Clear the remaining audit leftover: opacity-dimmed text (R9) to declared
-   ink pairs, if measured pairs support it.
-3. Finish the coordinating parent task; `docs/PLAN.md` task 6 remains open.
-4. Have a person accept the built website and extension.
+1. Finish the coordinating parent task; `docs/PLAN.md` task 6 remains open.
+2. Have a person accept the built website and extension.
 
 ## Blockers
 
@@ -48,4 +47,4 @@ in `docs/HISTORY.md`. Project routing lives in `.agent-kit/local/` (see Done).
 
 ## Related threads
 
-- PR #275 skills swap, PR #276 UI audit, PRs #277-284 fix stages 1-8.
+- PR #275 skills swap, PR #276 UI audit, PRs #277-285 fix stages 1-8 + R9.
