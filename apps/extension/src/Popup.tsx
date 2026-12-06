@@ -544,6 +544,7 @@ export function Popup({
             className="control control--primary"
             onClick={() => void create()}
             disabled={state.kind === "creating"}
+            aria-busy={state.kind === "creating"}
           >
             {state.kind === "creating" ? COPY.creating : COPY.create}
           </button>
@@ -746,7 +747,9 @@ function DomainChoices({
    * use** — not `aria-disabled`, which would leave a row pressable and rely on every
    * caller remembering to refuse it. Both call sites start their operation by closing
    * this list, so a row shown during a flight is one somebody reopened deliberately;
-   * disabled is what it then has to say. The toggle that opens the list is deliberately
+   * disabled is what it then has to say, and `aria-busy` carries the same state to
+   * assistive technology (UI audit D7) — the rows are busy, not merely unavailable.
+   * The toggle that opens the list is deliberately
    * not disabled: the Change branch's toggle already stays enabled while `changing`.
    */
   readonly disabled?: boolean;
@@ -754,7 +757,13 @@ function DomainChoices({
 }) {
   return (
     <div className="popup__domains" role="group" aria-label={label}>
-      <button type="button" className="control" disabled={disabled} onClick={() => onChoose()}>
+      <button
+        type="button"
+        className="control"
+        disabled={disabled}
+        aria-busy={disabled}
+        onClick={() => onChoose()}
+      >
         {COPY.automatic}
       </button>
       {domains.length > 1 &&
@@ -764,6 +773,7 @@ function DomainChoices({
             type="button"
             className="control"
             disabled={disabled}
+            aria-busy={disabled}
             onClick={() => onChoose(domain)}
           >
             {COPY.domainOption.replace("{domain}", domain.name)}

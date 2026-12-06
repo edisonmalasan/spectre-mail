@@ -322,3 +322,23 @@ test("opening a message carrying a link navigates nowhere and requests nothing",
   // its per-client exemptions.
   expect(requestsToHost(traffic, "127.0.0.1")).not.toEqual([]);
 });
+
+test("the finding heading over the links renders at the declared step and weight", async ({
+  page,
+}) => {
+  await openMessageWithLink(page);
+
+  // **The h4 Chromium resolved, not the h4 the stylesheet text promises.** jsdom
+  // resolves no stylesheet here, and the architecture tier holds the declaration
+  // shape; this case holds only that the built page actually applies it: the
+  // declared `--type-base` step (1rem) at `--weight-bold` (600), where the UA
+  // default it replaces was 700 at the inherited size (UI audit R7).
+  const reading = await page
+    .getByRole("heading", { name: "Verification links found" })
+    .evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { fontSize: style.fontSize, fontWeight: style.fontWeight };
+    });
+  expect(reading.fontSize, "the finding heading takes the declared 1rem step").toBe("16px");
+  expect(reading.fontWeight, "the finding heading takes the declared 600 weight").toBe("600");
+});

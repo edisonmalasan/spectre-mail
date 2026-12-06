@@ -486,6 +486,7 @@ export function Codes({
               type="button"
               className="control"
               disabled={fill.kind === "sending"}
+              aria-busy={fill.kind === "sending"}
               onClick={() => {
                 onFill(code.value);
               }}
@@ -497,6 +498,7 @@ export function Codes({
                 type="button"
                 className="control"
                 disabled={clipboard.busyOf(code.value)}
+                aria-busy={clipboard.busyOf(code.value)}
                 onClick={() => {
                   clipboard.onCopy(code.value);
                 }}
@@ -569,6 +571,7 @@ export function Links({
                 type="button"
                 className="control"
                 disabled={labels.busyOf(link.url)}
+                aria-busy={labels.busyOf(link.url)}
                 onClick={() => {
                   onCopy(link.url);
                 }}
