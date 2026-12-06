@@ -32,20 +32,23 @@
  * surface a raised fill would vanish into; its separation is the cursor and the
  * attribute, like the controls'.
  *
- * ## Failure-region headings, and the pair this file deliberately does not hold
+ * ## Failure-region headings, and the danger ink split by surface
  *
  * `.region--alert`'s h2s and the message findings' h4s rendered at UA-default size
  * and weight (700, outside the declared 400/500/600 scale). They now declare a
  * token step and the 600 heading weight (`--weight-bold` is 600 in `tokens.ts`).
  *
- * The heading rules declare **no colour**, and that omission is asserted rather
- * than accidental: the hero failure regions render on `--surface-console`, and
- * `--ink-danger` on that surface measures 2.16:1 in the light scheme and 6.88:1
- * in the dark one with this package's own contrast function (2026-12-06) — the
- * light scheme fails even the large-text threshold, so the pair is **not**
- * registered in `pairs.ts` and the ink stays inherited from `.region--alert`
- * until that decision is taken above this change. Registering it here would turn
- * `pairs.test.ts` red by design, which is how the failure is kept visible.
+ * The heading rules declare **no colour** — the ink is inherited from the region,
+ * and which failure ink the region carries depends on the surface it renders on,
+ * asserted below in both directions. The hero failure regions render on
+ * `--surface-console`, where `--ink-danger` measures 2.16:1 in the light scheme
+ * (below even the large-text threshold, measured with this package's own contrast
+ * function, 2026-12-06); they therefore take `--ink-danger-on-console`, declared
+ * in both schemes at the dark scheme's `--ink-danger` value and registered in
+ * `pairs.ts` at the body threshold (6.88:1 in both). The inbox's failure region
+ * renders on `--surface-raised`, where `--ink-danger` already passes and is
+ * unchanged. A mistake in either direction — console ink on the raised panel, or
+ * light-surface ink on the console — is a red case here.
  *
  * ## The shadow sheet is a gate only
  *
@@ -350,8 +353,29 @@ describe("failure-region heading type", () => {
     ).toBe("var(--weight-bold)");
     expect(
       alert.declarations.get("color"),
-      "website: the failure heading declares no colour — the danger-on-console pair is unregistered pending its decision, so the ink stays inherited and is not restated as measured here",
+      "website: the failure heading itself declares no colour — the ink is inherited from its region, so the surface decides it",
     ).toBeUndefined();
+
+    // **The surface decides the failure ink, in both directions.** A hero region
+    // wearing `--ink-danger` would be 2.16:1 in the light scheme; the inbox region
+    // wearing the console ink on its raised panel would fail the other way.
+    const heroAlert = ruleOf(rules, "website", ".hero .region--alert");
+    expect(
+      heroAlert.declarations.get("color"),
+      "website: a failure region on the console takes --ink-danger-on-console, the registered pair",
+    ).toBe("var(--ink-danger-on-console)");
+
+    const inboxAlert = ruleOf(rules, "website", ".region--alert");
+    expect(
+      inboxAlert.declarations.get("color"),
+      "website: a failure region off the console keeps --ink-danger, unchanged",
+    ).toBe("var(--ink-danger)");
+
+    const warning = ruleOf(rules, "website", ".hero__warning");
+    expect(
+      warning.declarations.get("color"),
+      "website: the hero warning, also failure text on the console, takes --ink-danger-on-console",
+    ).toBe("var(--ink-danger-on-console)");
 
     const finding = ruleOf(rules, "website", ".finding > h4");
     expect(

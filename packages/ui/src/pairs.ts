@@ -221,6 +221,12 @@ export const PAIRS: readonly ContrastPair[] = [
     threshold: BODY_TEXT,
     what: "Failure copy inside a raised surface.",
   },
+  {
+    ink: "ink-danger-on-console",
+    surface: "surface-console",
+    threshold: BODY_TEXT,
+    what: "Failure copy on the dark console band — the hero failure regions and the hero warning. Declared separately from `ink-danger` because that ink measures 2.16:1 on the console in the light scheme (below even the large-text threshold); `ink-danger-on-console` carries the dark scheme's `ink-danger` value in both schemes and measures 6.88:1 against the scheme-invariant console (stage 6, UI audit R7, advisor ruling).",
+  },
 
   // ── Focus, and the boundary that has to be perceivable to be identified ─────────
   {

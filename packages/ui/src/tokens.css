@@ -27,6 +27,7 @@
   --ink-muted: #5e5e68;
   --ink-accent: #4a2fb8;
   --ink-danger: #a4262c;
+  --ink-danger-on-console: #f0928f;
   --ink-on-accent: #ffffff;
   --ink-on-console: #f4f4f2;
   --line-subtle: #dcdcd8;
@@ -105,6 +106,7 @@
     --ink-muted: #96969f;
     --ink-accent: #b8a4f7;
     --ink-danger: #f0928f;
+    --ink-danger-on-console: #f0928f;
     --ink-on-accent: #0e0e11;
     --ink-on-console: #f4f4f2;
     --line-subtle: #2b2b32;

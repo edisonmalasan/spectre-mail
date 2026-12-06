@@ -24,6 +24,8 @@ colors:
   ink-accent-dark: "#b8a4f7"
   ink-danger: "#a4262c"
   ink-danger-dark: "#f0928f"
+  ink-danger-on-console: "#f0928f"
+  ink-danger-on-console-dark: "#f0928f"
   ink-on-accent: "#ffffff"
   ink-on-accent-dark: "#0e0e11"
   ink-on-console: "#f4f4f2"
@@ -181,7 +183,10 @@ reads as a drawing rather than as a row of controls. Anything outside that list 
   control's edge, a step's division — and is held to non-text contrast in both schemes.
 - **Sealing Wax** (`ink-danger`, `surface-danger`): failure. A deep oxblood for the words
   and a barely-tinted wash for the region around them. Failure is never signalled by
-  colour alone: the sentence says what happened.
+  colour alone: the sentence says what happened. On the dark console band the failure
+  words instead take `ink-danger-on-console`, declared separately in the same value in
+  both schemes because `ink-danger` in the light scheme does not reach the body threshold
+  against the console — the console being dark in both schemes, its failure ink is too.
 
 ### Named Rules
 

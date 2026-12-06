@@ -169,7 +169,9 @@ button {
 }
 .hero__warning {
   margin: var(--space-2) 0 0;
-  color: var(--ink-danger);
+  /* Failure ink on the console band — `--ink-danger` measures 2.16:1 there in the
+     light scheme; `--ink-danger-on-console` is the declared pair (6.88:1 both). */
+  color: var(--ink-danger-on-console);
   font-size: var(--type-xs);
 }
 
@@ -598,18 +600,26 @@ button {
   color: var(--ink-danger);
 }
 /*
+ * The same failure region, on the console: the hero's failure regions
+ * (`BootFailure`, `MailboxFailure`, the stored-address notices) render on
+ * `--surface-console`, where `--ink-danger` measures 2.16:1 in the light scheme
+ * with this package's own contrast function — below even the large-text
+ * threshold. Their ink is therefore `--ink-danger-on-console`, the declared
+ * pair held at the body threshold in both schemes (6.88:1; `pairs.ts`). The
+ * inbox's failure region renders on `--surface-raised` instead, where
+ * `--ink-danger` already passes (7.26:1 light, 7.84:1 dark) and is unchanged
+ * above — the surface, not the region, decides which failure ink applies.
+ */
+.hero .region--alert {
+  color: var(--ink-danger-on-console);
+}
+/*
  * A failure region's heading (UI audit R7), at a declared step and weight rather
  * than the UA defaults — 22px at the scale's 600 heading weight (`--weight-bold`
  * is 600 in `tokens.ts`; DESIGN.md's Three Weights Rule admits 400/500/600 only).
- *
- * The ink is deliberately **not** restated here: it is inherited from
- * `.region--alert` above, and what that ink measures on the surface the hero
- * regions render on is a decision still open (see the stage-6 PR). Measured
- * 2026-12-06 with this package's own contrast function, `--ink-danger` on
- * `--surface-console` is 2.16:1 in the light scheme — below even the large-text
- * threshold — and 6.88:1 in the dark one, so no pair is registered for the
- * console case until that decision lands. This rule therefore declares the
- * heading's size and weight only, and changes no colour.
+ * The ink is inherited from `.region--alert` above — `--ink-danger-on-console`
+ * inside the hero, `--ink-danger` in the inbox panel — so this rule declares
+ * the heading's size and weight only, and changes no colour.
  */
 .region--alert > h2 {
   margin: 0 0 var(--space-3);

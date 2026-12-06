@@ -51,6 +51,7 @@ export const COLOUR_NAMES = [
   "ink-muted",
   "ink-accent",
   "ink-danger",
+  "ink-danger-on-console",
   "ink-on-accent",
   "ink-on-console",
   "line-subtle",
@@ -97,6 +98,18 @@ export const SCHEMES: Readonly<Record<Scheme, ColourSet>> = {
     "ink-muted": "#5e5e68",
     "ink-accent": "#4a2fb8",
     "ink-danger": "#a4262c",
+    // Failure ink for the dark console band, declared separately from
+    // `--ink-danger` for the same reason `--ink-on-console` is declared separately
+    // below: the console is dark in both schemes, so an ink scheme-flipped for light
+    // surfaces can fail on it in one scheme only. Measured 2026-12-06 with this
+    // package's own contrast function, `--ink-danger` in this scheme (`#a4262c`)
+    // measures **2.16:1** against `--surface-console` — below even the large-text
+    // threshold — while the dark scheme's `--ink-danger` value carries **6.88:1**
+    // against the same console. This token therefore carries that dark-scheme
+    // value in both schemes, and lightening `--ink-danger` itself was rejected
+    // because it would break that ink's pairs on light surfaces (6.59:1 on the
+    // page, 7.26:1 on raised). Advisor ruling, stage 6 (UI audit R7).
+    "ink-danger-on-console": "#f0928f",
     // Measured 2026-10-06 against `--accent` with this package's own contrast
     // function: no other ink in the palette reaches the body threshold on the
     // accent fill. The best of them is `--surface-raised` at 6.87:1 here and
@@ -128,6 +141,11 @@ export const SCHEMES: Readonly<Record<Scheme, ColourSet>> = {
     "ink-muted": "#96969f",
     "ink-accent": "#b8a4f7",
     "ink-danger": "#f0928f",
+    // See the light scheme's note on this token: the same hex is declared in both
+    // schemes on purpose, because its job is the scheme-invariant console surface,
+    // not this scheme's `--ink-danger` — the two happen to carry the same value
+    // here today and may diverge if either job's value is re-chosen.
+    "ink-danger-on-console": "#f0928f",
     // See the light scheme's note. 7.02:1 against `--accent`, declared rather
     // than borrowed for the reason given there.
     "ink-on-accent": "#0e0e11",
