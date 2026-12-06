@@ -33,6 +33,7 @@ import type { Page } from "@playwright/test";
 import { launchExtension } from "./launch-extension";
 import type { LaunchedExtension } from "./launch-extension";
 import { AFFORDANCE_CREATE_LABEL } from "../src/content-script/affordance";
+import { SCHEMES } from "@spectre-mail/ui";
 import {
   FIXTURE_HTTP_ORIGIN,
   FIXTURE_ORIGIN,
@@ -173,6 +174,77 @@ test.describe("the affordance appears, and only when it can act", () => {
     expect(keyboard.focusVisible, "a Space press is a focus-visible press").toBe(true);
     expect(keyboard.transform, "a keyboard press gets no translation").toBe("none");
     await page.keyboard.up(" ");
+  });
+
+  /**
+   * The focus ring's computed form, read while a keyboard press is held (UI audit D2).
+   *
+   * **The same measured route to `:focus-visible` as the press case above**: a pointer press
+   * puts the shadow button in focus, and holding Space flips Chromium to the keyboard modality,
+   * which is when the ring actually applies. Each keyboard arm ends with the keyup activation
+   * that inserts and removes the control, so the dark-scheme arm runs on a fresh page under an
+   * emulated dark preference. Expected colours are converted from the declared token values
+   * rather than typed here — a copied `rgb(...)` in this file would be the drift this case
+   * exists to catch, one directory over.
+   */
+  test("wears the declared accent ring inside its neutral outer band, in both schemes", async () => {
+    const rgbOf = (hex: string): string => {
+      const parts = [hex.slice(1, 3), hex.slice(3, 5), hex.slice(5, 7)].map((pair) =>
+        Number.parseInt(pair, 16),
+      );
+      return `rgb(${parts.join(", ")})`;
+    };
+
+    const ringOn = async (page: Page) => {
+      await focusField(page, "react-input");
+      const button = affordanceButton(page);
+      await expect(button).toHaveText(INSERT_LABEL);
+      const read = () =>
+        button.evaluate((element) => {
+          const style = getComputedStyle(element);
+          return {
+            focusVisible: element.matches(":focus-visible"),
+            outlineStyle: style.outlineStyle,
+            outlineWidth: style.outlineWidth,
+            outlineColor: style.outlineColor,
+            boxShadow: style.boxShadow,
+          };
+        });
+      await button.hover();
+      await page.mouse.down();
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+      await page.keyboard.down(" ");
+      await expect
+        .poll(async () => (await read()).focusVisible, {
+          message: "holding Space must put the shadow button in :focus-visible",
+        })
+        .toBe(true);
+      const ring = await read();
+      await page.keyboard.up(" ");
+      return ring;
+    };
+
+    const light = await ringOn(await openWithStoredMailbox());
+    expect(light.outlineStyle, "the declared ring form is kept: a solid outline").toBe("solid");
+    expect(light.outlineWidth, "the declared ring form is kept: the token width").toBe("2px");
+    expect(light.outlineColor, "the ring wears the light scheme's declared focus value").toBe(
+      rgbOf(SCHEMES.light.focus),
+    );
+    expect(light.boxShadow, "the neutral outer band sits outside the accent ring").toContain(
+      rgbOf(SCHEMES.light["ink-on-accent"]),
+    );
+    expect(light.boxShadow).toContain("5px");
+
+    const darkPage = await openWithStoredMailbox();
+    await darkPage.emulateMedia({ colorScheme: "dark" });
+    const dark = await ringOn(darkPage);
+    expect(dark.outlineColor, "under a dark preference the ring wears the dark focus value").toBe(
+      rgbOf(SCHEMES.dark.focus),
+    );
+    expect(dark.boxShadow, "the neutral band is unchanged across schemes").toContain(
+      rgbOf(SCHEMES.light["ink-on-accent"]),
+    );
   });
 
   test("keeps exactly one control when focus moves between two fields", async () => {
