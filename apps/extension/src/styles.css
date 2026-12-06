@@ -401,8 +401,10 @@ body {
   cursor: pointer;
 }
 
-.control:hover:not(:disabled) {
-  background: var(--surface-sunken);
+@media (hover: hover) and (pointer: fine) {
+  .control:hover:not(:disabled) {
+    background: var(--surface-sunken);
+  }
 }
 
 /*
@@ -502,9 +504,15 @@ body {
  * order is what decides — the same arrangement the mailbox chooser's rules below use on
  * purpose, and stated here rather than left to be rediscovered by whoever reorders the
  * file. `apps/extension/e2e/popup.spec.ts` reads the result as Chromium computes it.
+ *
+ * **Both hover rules sit inside `@media (hover: hover) and (pointer: fine)`** (UI audit
+ * D3), so neither repaints under a touch tap; wrapping each in place keeps the order this
+ * paragraph relies on.
  */
-.control--primary:hover:not(:disabled) {
-  color: var(--ink-primary);
+@media (hover: hover) and (pointer: fine) {
+  .control--primary:hover:not(:disabled) {
+    color: var(--ink-primary);
+  }
 }
 
 /*
