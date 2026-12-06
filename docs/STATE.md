@@ -31,13 +31,17 @@ Done); the main kit's global routing is unchanged by this project.
   on website, extension and in-page shadow controls, keyboard-suppressed, no
   transitions added; architecture assertions plus held-press browser cases on
   all three surfaces, falsified per surface with byte-identical restore.
+- Fix stage 2 (audit D8) merged in PR #278: extension focus never drops to the
+  body on unmount/open/close/removal, and the held-mailbox radiogroup has
+  roving tabindex with arrow/Home/End focus movement (selection stays on
+  Enter/Space/click, since a check fires a provider restore request).
 
 ## Next
 
 1. Commit the `.agent-kit` project settings and the `AGENTS.md` routing edit,
    which are currently uncommitted, once approved.
-2. Schedule UI fix stage 2 in audit order (extension focus handling and
-   radiogroup arrow keys), then shadow-sheet generation.
+2. Schedule UI fix stage 3 in audit order (in-page shadow sheet generated
+   from tokens, ruling D2), then hover gating and unification.
 3. Finish the coordinating parent task; `docs/PLAN.md` task 6 remains open.
 4. Have a person accept the built website and extension.
 
