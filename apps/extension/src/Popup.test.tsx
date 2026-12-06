@@ -305,6 +305,13 @@ describe("the popup", () => {
         .getAllByRole("button")
         .map((row) => (row as HTMLButtonElement).disabled),
     ).toEqual([false, false, false]);
+    // **And not busy, read off the attribute**: the rows are quiet while no flight
+    // is outstanding, so a busy marker bound to anything but the flight fails here.
+    expect(
+      within(open)
+        .getAllByRole("button")
+        .map((row) => row.getAttribute("aria-busy")),
+    ).toEqual(["false", "false", "false"]);
 
     fireEvent.click(screen.getByRole("button", { name: "Create an address" }));
 
@@ -321,6 +328,20 @@ describe("the popup", () => {
         .getAllByRole("button")
         .map((row) => (row as HTMLButtonElement).disabled),
     ).toEqual([true, true, true]);
+
+    /**
+     * **Busy, not merely disabled (UI audit D7).** The same flight that disabled the
+     * rows marks each one — and the create control that started it — `aria-busy`, so
+     * the progress treatment follows the state rather than a stylesheet guess.
+     */
+    expect(
+      within(reopened)
+        .getAllByRole("button")
+        .map((row) => row.getAttribute("aria-busy")),
+    ).toEqual(["true", "true", "true"]);
+    const create = screen.getByRole("button", { name: POPUP_COPY.creating });
+    expect((create as HTMLButtonElement).disabled).toBe(true);
+    expect(create.getAttribute("aria-busy")).toBe("true");
   });
 
   it("lands focus on the address heading when a chosen domain creates the mailbox", async () => {

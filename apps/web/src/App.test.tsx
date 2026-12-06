@@ -231,6 +231,10 @@ describe("the website", () => {
       render(<App session={session} storage={EMPTY_STORE} />);
       await screen.findByTestId("ready");
       expect(visibleText()).toContain("guerrilla-1@mail.example");
+      // **And quiet at rest**: no flight is outstanding, so Change is enabled and
+      // carries no busy marker — the positive control for the assertion below.
+      expect(screen.getByTestId("toolbar-change")).toHaveProperty("disabled", false);
+      expect(screen.getByTestId("toolbar-change").getAttribute("aria-busy")).not.toBe("true");
 
       // Change opens the domain picker; Automatic is the only truthful option here.
       await act(async () => {
@@ -246,6 +250,10 @@ describe("the website", () => {
       expect(screen.getByTestId("ready")).not.toBeNull();
       expect(visibleText()).toContain("guerrilla-1@mail.example");
       expect(screen.getByTestId("toolbar-change")).toHaveProperty("disabled", true);
+      // **Busy, read off the attribute (UI audit D7)**: the same in-flight state that
+      // disables Change marks it `aria-busy`, so the progress treatment and assistive
+      // technology name the same fact.
+      expect(screen.getByTestId("toolbar-change").getAttribute("aria-busy")).toBe("true");
 
       await act(async () => {
         release(mailbox("guerrilla-2"));

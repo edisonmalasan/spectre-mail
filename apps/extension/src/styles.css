@@ -512,6 +512,32 @@ body {
   border-color: var(--line-subtle);
 }
 
+/*
+ * **Busy, told apart from quiet by the attribute the control carries (UI audit D7).**
+ *
+ * The rule above is the quiet treatment for a control that is simply not actionable right
+ * now. Most disabled controls in this client are not that: they are disabled because a
+ * request they started is outstanding — creating an address, changing one (its domain
+ * rows), sending a code into the page, copying a code or a link, removing what this
+ * device keeps — and each of those now carries `aria-busy` in that state, following the
+ * website toolbar's Change pattern. One `:disabled` rule with a `not-allowed` cursor
+ * conflated the two states into a single treatment; this rule separates them by state
+ * rather than by repainting either.
+ *
+ * **The paint is redeclared, not inherited**, for the reason the quiet rule above exists:
+ * a fill this rule did not declare is a fill `.control--primary`'s accent could survive
+ * under, and `--ink-muted` on `--accent` measures 1.07:1 in both schemes. The pair is the
+ * quiet rule's own — `--ink-muted` on `--surface-raised`, 6.41:1 light and 6.09:1 dark —
+ * so only the cursor separates busy from quiet, and the specificity (0,3,0) puts this
+ * rule over both the quiet rule and the primary variant below it.
+ */
+.control:disabled[aria-busy="true"] {
+  cursor: progress;
+  color: var(--ink-muted);
+  background: var(--surface-raised);
+  border-color: var(--line-subtle);
+}
+
 .control--primary {
   color: var(--ink-on-accent);
   background: var(--accent);

@@ -1061,6 +1061,7 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
           type="button"
           className="control control--primary"
           disabled={creating}
+          aria-busy={creating}
           onClick={() => void create()}
         >
           {creating
@@ -1335,6 +1336,7 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
                 type="button"
                 className="control"
                 disabled={removal.kind === "working"}
+                aria-busy={removal.kind === "working"}
                 onClick={() => void removeEverything()}
                 data-testid="panel-removal-confirm"
               >
@@ -1345,6 +1347,7 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
                 type="button"
                 className="control"
                 disabled={removal.kind === "working"}
+                aria-busy={removal.kind === "working"}
                 onClick={() => setConfirming(false)}
                 data-testid="panel-removal-keep"
               >

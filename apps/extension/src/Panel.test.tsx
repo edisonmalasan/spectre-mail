@@ -3088,6 +3088,65 @@ describe("removing what this device keeps", () => {
       expect(document.activeElement).toBe(screen.getByTestId("panel-removal-offer")),
     );
   });
+
+  /**
+   * **Busy while the removal is in flight, and quiet in the confirmed shape before it
+   * (UI audit D7).** The working shape renders the same two controls disabled; both
+   * halves are read off the rendered attribute in each shape, so binding `aria-busy`
+   * to the confirmed state rather than the working one fails the first pair of
+   * assertions, and omitting it from either control fails the second.
+   */
+  it("marks both removal controls busy while the removal is in flight", async () => {
+    let release: (() => void) | undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+
+    installPlatform({ host: "signup.example.test" });
+    render(
+      <Panel
+        session={session()}
+        records={{
+          loadMailboxes: async () => [MAILBOX],
+          loadSiteMailboxId: async () => MAILBOX.id,
+          clearAll: async () => {
+            await gate;
+          },
+        }}
+        primaryProviderName="Mail.tm"
+        providerNames={PROVIDER_NAMES}
+      />,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId("panel-host").textContent).not.toMatch(/asking/i);
+    });
+
+    fireEvent.click(await screen.findByTestId("panel-removal-offer"));
+
+    const confirmed = await screen.findByTestId("panel-removal-confirm");
+    expect((confirmed as HTMLButtonElement).disabled).toBe(false);
+    expect(confirmed.getAttribute("aria-busy")).not.toBe("true");
+    expect(screen.getByTestId("panel-removal-keep").getAttribute("aria-busy")).not.toBe("true");
+
+    fireEvent.click(confirmed);
+    await waitFor(() =>
+      expect((screen.getByTestId("panel-removal-confirm") as HTMLButtonElement).disabled).toBe(
+        true,
+      ),
+    );
+
+    const workingConfirm = screen.getByTestId("panel-removal-confirm");
+    const workingKeep = screen.getByTestId("panel-removal-keep");
+    expect(workingConfirm.textContent).toBe(PANEL_COPY.removing);
+    expect(workingConfirm.getAttribute("aria-busy")).toBe("true");
+    expect((workingKeep as HTMLButtonElement).disabled).toBe(true);
+    expect(workingKeep.getAttribute("aria-busy")).toBe("true");
+
+    await act(async () => {
+      release?.();
+    });
+    await screen.findByTestId("panel-removal-removed");
+  });
 });
 
 /**
