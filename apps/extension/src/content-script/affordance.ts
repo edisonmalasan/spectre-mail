@@ -22,15 +22,25 @@
  * string, so a rename breaks the build instead of quietly making every assertion match nothing. A
  * reader answering "no host" for a page that has one is the failure mode this avoids.
  *
- * ## The stylesheet, inlined, and why it is not a token reference
+ * ## The stylesheet, inlined and generated, and why it is not a token reference at runtime
  *
  * **A shadow root cannot read the page's custom properties unless they are inherited, and
- * `--spectre-*` lives in a stylesheet this content script deliberately does not load.** The change
- * that added this file committed to adding no design token: the page's tokens belong to the page,
- * and a control drawn inside someone else's page is not a surface `visual-system` describes. **The
- * creation states below added no token and no motion either**, which is why there is still exactly
- * one rule set here and no `@keyframes` — a second one would be visual surface no capability
- * describes.
+ * `--spectre-*` lives in a stylesheet this content script deliberately does not load** — loading
+ * `tokens.css` would inject this product's stylesheet into somebody else's document. So the sheet
+ * below is **generated from the token layer instead**: values are imported from
+ * `@spectre-mail/ui` (`packages/ui/src/tokens.ts`, the single declaration) and interpolated into
+ * the style strings here, so the content build bundles the *values* into its one classic script
+ * and no stylesheet is ever fetched or injected at runtime (UI audit ruling D2). A token value
+ * therefore cannot drift from this sheet: changing the declaration changes the sheet, and the
+ * drift guard in `tests/architecture/shadow-sheet.test.ts` asserts the generated hexes against
+ * the token source rather than against a copy.
+ *
+ * **Only values with an exact declared equivalent are bound.** The greys of this control's own
+ * dark rendering, its font sizes, line height, font stack and spacing have no token carrying the
+ * same value in the same unit, so they stay literals — each named in that guard's uncovered
+ * allowlist — rather than being repainted to a nearby token or given a new one. **No token was
+ * added to the layer for this sheet**, and there is still exactly one shared rule set here and no
+ * `@keyframes` — a second one would be visual surface no capability describes.
  *
  * ## Why the label carries the state, and why that is not a compromise
  *
@@ -59,6 +69,8 @@
  *
  * @module
  */
+
+import { METRICS, RADIUS, SCHEMES, TYPOGRAPHY } from "@spectre-mail/ui";
 
 /** The attribute marking the element the affordance is attached to the page through. */
 export const AFFORDANCE_HOST_ATTRIBUTE = "data-spectre-affordance";
@@ -109,27 +121,93 @@ export const FIELD_CHOICE_PREFERRED_SUFFIX = "(this page declares this is a code
  */
 export const FIELD_CHOICE_DISMISS_LABEL = "Leave the field alone";
 
-/** How the asking control is arranged, which `SHADOW_STYLES` alone does not describe. */
-const FIELD_CHOICE_STYLES = `
+/**
+ * The token values this sheet binds, read from the one declaration in `tokens.ts`.
+ *
+ * **Each name is a role, and the role chooses the token.** The focus ring reads `focus`, the
+ * preferred border reads `accent` — the two tokens happen to carry the same value in both
+ * schemes today, but they are declared separately because they are separate jobs, so this sheet
+ * follows each job's own token if they ever diverge. Radius, hairline, focus width/offset and
+ * font weights are bound the same way: each is an exact declared equivalent in the same unit,
+ * so binding changes no rendered value.
+ *
+ * **The declared white serves two roles here, and both are named.** It is read from
+ * `ink-on-accent` — a declared ink — for the control's text, and the same declared white is the
+ * neutral ring's colour. `surface-raised` carries the same hex in the light scheme, but
+ * `tokens.ts` records why that surface token must not be borrowed as an ink, so it is not read
+ * for either role.
+ *
+ * **The scheme switch is accent-only, on purpose.** The light scheme's values are the sheet's
+ * default declarations; under `prefers-color-scheme: dark` only the ring colour and the
+ * preferred border change, to the dark scheme's declared values. Repainting the whole control
+ * per scheme would be a visual change D2 does not authorise — everything else on this control
+ * is scheme-invariant, as it was when the sheet was hand-written — and the neutral ring is the
+ * same declared white in both schemes, because its job is to separate the accent ring from an
+ * arbitrary host background, not to follow the user's scheme.
+ */
+const FOCUS_LIGHT = SCHEMES.light.focus;
+const FOCUS_DARK = SCHEMES.dark.focus;
+const ACCENT_LIGHT = SCHEMES.light.accent;
+const ACCENT_DARK = SCHEMES.dark.accent;
+const TEXT_ON_DARK = SCHEMES.light["ink-on-accent"];
+const NEUTRAL_RING = SCHEMES.light["ink-on-accent"];
+const HAIRLINE = METRICS["width-hairline"];
+const FOCUS_WIDTH = METRICS["width-focus"];
+const FOCUS_OFFSET = METRICS["offset-focus"];
+const RADIUS_MD = RADIUS["radius-md"];
+const WEIGHT_REGULAR = TYPOGRAPHY["weight-regular"];
+const WEIGHT_MEDIUM = TYPOGRAPHY["weight-medium"];
+const WEIGHT_BOLD = TYPOGRAPHY["weight-bold"];
+
+/**
+ * How far the neutral outer ring reaches: the offset, the ring, and one pixel beyond.
+ *
+ * **One pixel of halo, stated as arithmetic rather than found as a literal.** The accent ring
+ * occupies the band from the offset to offset-plus-width outside the control; the box shadow
+ * extends one pixel past that band's outer edge, so a neutral line sits outside the accent and
+ * the gap between control and ring is neutral too. Against a host background close to the
+ * accent's own violet, the accent alone would disappear — the neutral band is what it reads
+ * against instead.
+ */
+const NEUTRAL_RING_SPREAD = `${Number.parseInt(FOCUS_OFFSET, 10) + Number.parseInt(FOCUS_WIDTH, 10) + 1}px`;
+
+/**
+ * How the asking control is arranged, which `SHADOW_STYLES` alone does not describe.
+ *
+ * **The preferred border carries no neutral halo, judged rather than assumed.** The focus ring
+ * needs one because it is drawn over whatever the host page happens to paint behind the control.
+ * The preferred border is drawn between the control's own dark background and the page, on a
+ * backdrop this sheet itself paints — and a halo there would make the preferred choice read as
+ * the focused one whenever it rests. It therefore takes the corrected accent colour and nothing
+ * else. Its dark-scheme override lives here, with the light declaration it replaces, because
+ * `.preferred` and `.dismiss` exist only in this sheet.
+ *
+ * Exported so the drift guard can read the generated sheet itself, not a copy of its text.
+ */
+export const FIELD_CHOICE_STYLES = `
   .heading {
-    font: 600 13px/1.4 ui-sans-serif, system-ui, sans-serif;
-    color: #ffffff;
+    font: ${WEIGHT_BOLD} 13px/1.4 ui-sans-serif, system-ui, sans-serif;
+    color: ${TEXT_ON_DARK};
     margin: 0 0 6px;
   }
   .options { display: flex; flex-wrap: wrap; gap: 6px; }
-  .preferred { border-color: #7c6cf0; }
+  .preferred { border-color: ${ACCENT_LIGHT}; }
   .dismiss {
-    font: 400 12px/1.4 ui-sans-serif, system-ui, sans-serif;
+    font: ${WEIGHT_REGULAR} 12px/1.4 ui-sans-serif, system-ui, sans-serif;
     color: #c8c8ce;
     background: transparent;
-    border: 1px solid #55555c;
-    border-radius: 4px;
+    border: ${HAIRLINE} solid #55555c;
+    border-radius: ${RADIUS_MD};
     padding: 5px 8px;
     cursor: pointer;
     white-space: nowrap;
   }
   .dismiss:hover { background: #3b3b41; }
-  .dismiss:focus-visible { outline: 2px solid #7c6cf0; outline-offset: 2px; }
+  .dismiss:focus-visible { outline: ${FOCUS_WIDTH} solid ${FOCUS_LIGHT}; outline-offset: ${FOCUS_OFFSET}; box-shadow: 0 0 0 ${NEUTRAL_RING_SPREAD} ${NEUTRAL_RING}; }
+  @media (prefers-color-scheme: dark) {
+    .preferred { border-color: ${ACCENT_DARK}; }
+    .dismiss:focus-visible { outline-color: ${FOCUS_DARK}; }
+  }
 `;
 
 /**
@@ -200,10 +278,22 @@ export const AFFORDANCE_UNCONFIRMED_LABEL = "Could not confirm an address";
  * colour and box-sizing are not in play. It is load-bearing rather than tidying: a `display: block`
  * inherited from the page's `div` rule would put the host on its own line and push the form apart.
  *
- * **The focus ring is `#7c6cf0`, the same violet the token layer declares for the accent in both
- * schemes**, chosen so the control on a stranger's page is recognisably this product's and
- * recognisably keyboard-reachable. It is asserted to be *different from the same control unfocused*,
- * because a permanent outline would pass a presence check and fail the requirement.
+ * **The focus ring's colour is generated from the token layer, not copied into this file**
+ * (UI audit D2). The ring reads the `focus` tokens: the light scheme's value is the default
+ * declaration and the dark scheme's value replaces only `outline-color` under
+ * `prefers-color-scheme: dark`, so the control on a stranger's page is recognisably this
+ * product's and recognisably keyboard-reachable in whichever scheme the browser is in. The
+ * hand-copied violet this replaces matched neither scheme's declared accent — which is the
+ * drift generating the sheet exists to make impossible. The ring is asserted to be *different
+ * from the same control unfocused*, because a permanent outline would pass a presence check and
+ * fail the requirement.
+ *
+ * **A neutral outer ring rides outside the accent ring.** The declared form is kept — the
+ * two-pixel accent outline at its declared offset — and a box shadow in the declared white
+ * extends one pixel beyond that outline's outer edge. The accent therefore sits on a neutral
+ * band against an arbitrary host background, including one close to the accent's own violet,
+ * instead of vanishing into it. Inside a shadow root this sheet is authoritative, so no host
+ * rule can strip the halo.
  *
  * **`button[disabled]` is styled and not left to the platform's default**, because the platform's
  * default for a disabled button in a shadow root is derived from the *user agent* sheet and says
@@ -219,23 +309,28 @@ export const AFFORDANCE_UNCONFIRMED_LABEL = "Could not confirm an address";
  * and a pointer press on a control still carrying keyboard focus is suppressed too
  * (measured). Under the reduced-motion preference the move is removed whole, per the
  * project doctrine, by the block at the end of the sheet.
+ *
+ * Exported so the drift guard can read the generated sheet itself, not a copy of its text.
  */
-const SHADOW_STYLES = `
+export const SHADOW_STYLES = `
   :host { all: initial; }
   button {
-    font: 500 13px/1.4 ui-sans-serif, system-ui, sans-serif;
-    color: #ffffff;
+    font: ${WEIGHT_MEDIUM} 13px/1.4 ui-sans-serif, system-ui, sans-serif;
+    color: ${TEXT_ON_DARK};
     background: #2f2f33;
-    border: 1px solid #55555c;
-    border-radius: 4px;
+    border: ${HAIRLINE} solid #55555c;
+    border-radius: ${RADIUS_MD};
     padding: 6px 10px;
     cursor: pointer;
     white-space: nowrap;
   }
   button:hover { background: #3b3b41; }
-  button:focus-visible { outline: 2px solid #7c6cf0; outline-offset: 2px; }
+  button:focus-visible { outline: ${FOCUS_WIDTH} solid ${FOCUS_LIGHT}; outline-offset: ${FOCUS_OFFSET}; box-shadow: 0 0 0 ${NEUTRAL_RING_SPREAD} ${NEUTRAL_RING}; }
   button[disabled] { background: #2f2f33; border-color: #55555c; cursor: progress; }
   button:active:not(:focus-visible):not(:disabled) { transform: translateY(1px); }
+  @media (prefers-color-scheme: dark) {
+    button:focus-visible { outline-color: ${FOCUS_DARK}; }
+  }
   @media (prefers-reduced-motion: reduce) {
     button:active:not(:focus-visible):not(:disabled) { transform: none; }
   }
@@ -385,9 +480,10 @@ export interface FieldChoice {
  * them; only the arrangement is added, and only the arrangement is a fact about asking rather than
  * about this product's voice.
  *
- * **No design token is added here, for the reason the whole file was written.** The page's tokens
- * belong to the page, and a control drawn inside somebody else's page is not a surface
- * `visual-system` describes.
+ * **No design token is added here, and no second palette either.** The shared sheet is generated
+ * from the token layer's existing values (see the module header); asking adds arrangement only,
+ * because a control drawn inside somebody else's page is not a surface `visual-system`
+ * describes, and a private palette for asking would be a second place for the accent to drift.
  */
 export interface FieldChoiceOptions {
   /** The code this person has chosen to fill. Shown in the heading, verbatim. */
