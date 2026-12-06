@@ -50,13 +50,18 @@ Done); the main kit's global routing is unchanged by this project.
   the hover fill, chooser and sender addresses break after `@`, the dead
   domain-list rule is gone, domain rows disable while creating, and code/link
   lists are styled with declared tokens.
+- Fix stage 6 (audit D7 + danger pair) merged in PR #282: busy and quiet
+  disabled are separated by `aria-busy` on every surface, failure-region
+  headings use declared type steps, and failure copy on the console band uses
+  the new declared `ink-danger-on-console` pair (6.88:1 both schemes; the old
+  ink measured 2.16:1 in light).
 
 ## Next
 
 1. Commit the `.agent-kit` project settings and the `AGENTS.md` routing edit,
    which are currently uncommitted, once approved.
-2. Schedule UI fix stage 6 in audit order (busy/disabled treatment D7 and
-   failure-region type plus measured danger pair), then picker restructure.
+2. Schedule UI fix stage 7 in audit order (destructive-confirm
+   differentiation, ruling D9), then picker restructure and the D6 restyle.
 3. Finish the coordinating parent task; `docs/PLAN.md` task 6 remains open.
 4. Have a person accept the built website and extension.
 
