@@ -40,13 +40,19 @@ Done); the main kit's global routing is unchanged by this project.
   drifted literal accent is gone, and the focus ring gained a neutral outer
   band; a drift guard pins every sheet colour to a declared token or an
   explicit uncovered allowlist.
+- Fix stage 4 (audit D3) merged in PR #280: every hover rule on all surfaces
+  sits inside the hover/pointer gate with `:not(:disabled)`, and web primary
+  and quiet controls use the declared empty-on-hover form. Lead rulings: the
+  toolbar/picker accent tint and the shadow hover grey stay (no declared
+  equivalent paint there yet; revisited at the D6 restyle).
 
 ## Next
 
 1. Commit the `.agent-kit` project settings and the `AGENTS.md` routing edit,
    which are currently uncommitted, once approved.
-2. Schedule UI fix stage 4 in audit order (hover gating on every surface and
-   empty-on-hover unification, ruling D3), then the stage-5 operability fixes.
+2. Schedule UI fix stage 5 in audit order (operability fixes: accessible
+   names, chooser selected-vs-hover, address breaking in chooser rows, dead
+   CSS, domain rows busy state, code/link list styling).
 3. Finish the coordinating parent task; `docs/PLAN.md` task 6 remains open.
 4. Have a person accept the built website and extension.
 
