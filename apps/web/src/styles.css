@@ -93,10 +93,11 @@ button {
   justify-content: flex-end;
 }
 /*
- * The pill's words take the declared console ink directly (UI audit R9): the raw
- * `opacity: 0.85` that dimmed it sat outside the measured pair regimen. Declared
- * here as its own colour so the rule carries the pair it is held to —
- * `--ink-on-console` on `--surface-console`, 14.25:1 in both schemes (`pairs.ts`).
+ * The pill's words take the declared supporting console ink directly (UI audit
+ * R9, advisor ruling B): the raw `opacity: 0.85` that dimmed the console ink sat
+ * outside the measured pair regimen, so the dimming is tokenized instead —
+ * `--ink-secondary-on-console` on `--surface-console`, 7.28:1 in both schemes
+ * (`pairs.ts`). The border keeps `--ink-on-console`.
  */
 .app-header__pill {
   padding: var(--space-1) var(--space-3);
@@ -104,7 +105,7 @@ button {
   border-radius: var(--radius-md);
   font-family: var(--font-sans);
   font-size: var(--type-xs);
-  color: var(--ink-on-console);
+  color: var(--ink-secondary-on-console);
 }
 
 .wordmark {
@@ -156,15 +157,16 @@ button {
   color: var(--ink-on-console);
 }
 /*
- * The lede takes the declared console ink without the raw `opacity: 0.7` that
- * dimmed it outside the measured pair regimen (UI audit R9) — the same declared
- * pair as the pill above, `--ink-on-console` on `--surface-console` at 14.25:1
- * in both schemes (`pairs.ts`).
+ * The lede takes the declared supporting console ink (UI audit R9, advisor
+ * ruling B) in place of the raw `opacity: 0.7` that dimmed the console ink
+ * outside the measured pair regimen — the dimming is tokenized: the same
+ * declared pair as the pill above, `--ink-secondary-on-console` on
+ * `--surface-console` at 7.28:1 in both schemes (`pairs.ts`).
  */
 .hero__lede {
   max-width: var(--measure-prose);
   margin: var(--space-5) auto 0;
-  color: var(--ink-on-console);
+  color: var(--ink-secondary-on-console);
   font-family: var(--font-sans);
   font-size: var(--type-sm);
   line-height: var(--leading-relaxed);
@@ -950,13 +952,14 @@ button {
   font-size: var(--type-sm);
 }
 /*
- * The footer note takes the declared console ink directly instead of the raw
- * `opacity: 0.8` that dimmed it outside the measured pair regimen (UI audit R9):
- * `--ink-on-console` on `--surface-console`, 14.25:1 in both schemes (`pairs.ts`).
- * Its size still comes from `.page-footer p` above.
+ * The footer note takes the declared supporting console ink (UI audit R9,
+ * advisor ruling B) instead of the raw `opacity: 0.8` that dimmed the console
+ * ink outside the measured pair regimen: `--ink-secondary-on-console` on
+ * `--surface-console`, 7.28:1 in both schemes (`pairs.ts`). Its size still
+ * comes from `.page-footer p` above.
  */
 .page-footer__note {
-  color: var(--ink-on-console);
+  color: var(--ink-secondary-on-console);
 }
 .page-footer__nav a {
   color: var(--ink-on-console);

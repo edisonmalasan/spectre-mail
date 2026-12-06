@@ -48,6 +48,7 @@ export const COLOUR_NAMES = [
   "surface-danger",
   "ink-primary",
   "ink-secondary",
+  "ink-secondary-on-console",
   "ink-muted",
   "ink-accent",
   "ink-danger",
@@ -95,6 +96,22 @@ export const SCHEMES: Readonly<Record<Scheme, ColourSet>> = {
     "surface-danger": "#fbeeee",
     "ink-primary": "#16161a",
     "ink-secondary": "#4a4a52",
+    // Supporting ink for the dark console band, declared separately from
+    // `--ink-secondary` for the same reason `--ink-on-console` and
+    // `--ink-danger-on-console` are: the console is dark in both schemes, so an
+    // ink scheme-flipped for light surfaces fails on it in one scheme only.
+    // Measured 2026-12-06 with this package's own contrast function: this
+    // scheme's `--ink-secondary` (`#4a4a52`) measures **1.79:1** against
+    // `--surface-console` — below even the large-text threshold — while the
+    // dark scheme's `--ink-secondary` value carries **7.28:1** against the same
+    // console. This token therefore carries that dark-scheme value in both
+    // schemes. It exists so the console band's supporting copy (the header
+    // pills, the hero lede, the footer note) is held inside the measured pair
+    // regimen instead of dimmed by raw `opacity` over the console ink, which
+    // measured 7.66:1–10.66:1 effective but sat outside the regimen (UI audit
+    // R9, advisor ruling B). Lightening `--ink-secondary` itself was rejected
+    // because it would break that ink's pairs on light surfaces.
+    "ink-secondary-on-console": "#b0b0b8",
     "ink-muted": "#5e5e68",
     "ink-accent": "#4a2fb8",
     "ink-danger": "#a4262c",
@@ -138,6 +155,11 @@ export const SCHEMES: Readonly<Record<Scheme, ColourSet>> = {
     "surface-danger": "#2a1618",
     "ink-primary": "#ecedf0",
     "ink-secondary": "#b0b0b8",
+    // See the light scheme's note on this token: the same hex is declared in both
+    // schemes on purpose, because its job is the scheme-invariant console surface,
+    // not this scheme's `--ink-secondary` — the two happen to carry the same value
+    // here today and may diverge if either job's value is re-chosen.
+    "ink-secondary-on-console": "#b0b0b8",
     "ink-muted": "#96969f",
     "ink-accent": "#b8a4f7",
     "ink-danger": "#f0928f",

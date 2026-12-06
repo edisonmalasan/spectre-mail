@@ -24,14 +24,15 @@
  * 5. **Hero edge** (DESIGN.md Semantic Thickness Rule): 1px everywhere, 2px only
  *    for the focus ring and the verification rule — so the hero panel's edge is
  *    the declared hairline in solid form, never a dashed 2px.
- * 6. **Declared pairs, not raw opacity** (UI audit R9): no text rule dims its
- *    words with an `opacity` declaration. The header pill, hero lede and footer
- *    note take `--ink-on-console` on `--surface-console` (the pair `pairs.ts`
- *    holds at the body threshold in both schemes) instead of the 0.85/0.7/0.8
- *    opacities that sat outside the measured regimen. Keyframe frames are
- *    entrances, not resting text, and the toast's resting `opacity: 0.9` is the
- *    measured tooltip fade's settles-at value — the one non-keyframe opacity
- *    the sweep allowlists by name.
+ * 6. **Declared pairs, not raw opacity** (UI audit R9, advisor ruling B): no
+ *    text rule dims its words with an `opacity` declaration. The header pill,
+ *    hero lede and footer note take `--ink-secondary-on-console` on
+ *    `--surface-console` (the pair `pairs.ts` holds at the body threshold in
+ *    both schemes, 7.28:1) — the dimming tokenized into a scheme-invariant ink
+ *    rather than the 0.85/0.7/0.8 opacities that sat outside the measured
+ *    regimen. Keyframe frames are entrances, not resting text, and the toast's
+ *    resting `opacity: 0.9` is the measured tooltip fade's settles-at value —
+ *    the one non-keyframe opacity the sweep allowlists by name.
  *
  * The extension stylesheet is held to the same five items. Four of them were
  * already absent there (no pill radius, no breakpoint, no row tint, no dashed
@@ -347,8 +348,8 @@ describe("the D6(b) restyle back to DESIGN.md", () => {
       ).toBe(false);
       expect(
         rule.declarations.get("color"),
-        `website: ${selector} takes the declared console ink on the console surface`,
-      ).toBe("var(--ink-on-console)");
+        `website: ${selector} takes the declared supporting console ink on the console surface`,
+      ).toBe("var(--ink-secondary-on-console)");
     }
 
     const dimmed = website.rules
