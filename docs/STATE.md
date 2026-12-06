@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-06 · Branch: main · Last commit: `e8a1241` Merge pull request #286 from edisonmalasan/chore/project-agent-kit-settings
+Updated: 2026-12-06 · Branch: main · Last commit: `be7d4e0` docs: close parent coordination and refresh state
 
 ## Now
 
@@ -30,6 +30,9 @@ merged, and only the human gates under Blockers remain open.
 - Audit leftover R9 merged (PR #285): opacity-dimmed console text now uses the
   declared `ink-secondary-on-console` pair (7.28:1 both schemes, advisor
   ruling B), preserving supporting-text hierarchy inside the pair regimen.
+- Final verification on current main (2026-12-07): web tier 75 and extension
+  tier 117 passed; unit suite 1561/1561 on rerun (local verify exit 1 both
+  runs on the known worker timeout flake, disclosed in the close-out report).
 - Project routing settings committed (PR #286) and parent coordination closed:
   `docs/PLAN.md` task 6 ticked by the lead after reconciling STATE, DECISIONS
   and PLAN against the merged record (no contradictions found).
