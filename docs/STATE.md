@@ -35,13 +35,18 @@ Done); the main kit's global routing is unchanged by this project.
   body on unmount/open/close/removal, and the held-mailbox radiogroup has
   roving tabindex with arrow/Home/End focus movement (selection stays on
   Enter/Space/click, since a check fires a provider restore request).
+- Fix stage 3 (audit D2) merged in PR #279: the in-page shadow sheet is
+  generated from `tokens.ts` (media-query scheme for the accent only), the
+  drifted literal accent is gone, and the focus ring gained a neutral outer
+  band; a drift guard pins every sheet colour to a declared token or an
+  explicit uncovered allowlist.
 
 ## Next
 
 1. Commit the `.agent-kit` project settings and the `AGENTS.md` routing edit,
    which are currently uncommitted, once approved.
-2. Schedule UI fix stage 3 in audit order (in-page shadow sheet generated
-   from tokens, ruling D2), then hover gating and unification.
+2. Schedule UI fix stage 4 in audit order (hover gating on every surface and
+   empty-on-hover unification, ruling D3), then the stage-5 operability fixes.
 3. Finish the coordinating parent task; `docs/PLAN.md` task 6 remains open.
 4. Have a person accept the built website and extension.
 
