@@ -1,37 +1,44 @@
 # State
 
-Updated: 2026-11-30 · Branch: current (see `git rev-parse --abbrev-ref HEAD`) · Last commit: `8a274a2` docs: align plan with builder-check rulings
-
-The literal branch name is deliberately not written here so that these state files
-carry no reference to the retired requirements tooling; read it from Git instead.
+Updated: 2026-12-06 · Branch: main · Last commit: `59d7489`
 
 ## Now
 
-Consolidating the project's engineering rules into the small Agent-kit file set:
-`AGENTS.md` plus `docs/STATE.md`, `docs/SPEC.md`, `docs/PLAN.md`,
-`docs/DECISIONS.md` and `docs/LESSONS.md`. Current behaviour is described in
-`docs/SPEC.md`; provider measurements remain in `docs/PROVIDERS.md`, privacy facts
-in `docs/PRIVACY.md`, design decisions in `DESIGN.md` and `docs/DESIGN_SYSTEM.md`.
+Agent-kit workflow: instructions in `AGENTS.md`, behaviour in `docs/SPEC.md`,
+provider measurements in `docs/PROVIDERS.md`, privacy facts in `docs/PRIVACY.md`,
+design decisions in `DESIGN.md` and `docs/DESIGN_SYSTEM.md`, milestone outcomes
+in `docs/HISTORY.md`. Interface skills were swapped this session (see Done).
 
 ## Done this session
 
-- Replaced the long project instructions with a short rule set (12 rules).
-- Added the project model override: all roles `opencode` / `opencode/hy4-flash-free` / `high`, passed explicitly on delegation.
-- Scaffolded the five Agent-kit state documents.
+- Set Tinsel Alpha for every role: Agent-kit `local/MODELS.md` and
+  `local/routing.json` now route advisor, lead, implementation, bulk,
+  researcher, auditor, designer and image to `opencode/tinsel-alpha-free`,
+  variant `max`; installer run applied (2 changes), both validators ok.
+  SpectreMail `AGENTS.md` project override updated to the same model.
+- Removed the four project taste skills (`design-taste-frontend`,
+  `industrial-brutalist-ui`, `minimalist-ui`, `full-output-enforcement`) with
+  the skills CLI; `skills-lock.json` updated to match.
+- Installed the six screenshot interface skills from `emilkowalski/skills` at
+  project scope: `emil-design-eng`, `animate`, `choreograph`, `apple-design`,
+  `gestures`, `mobile-native`. Verified: skills list is exactly those six and
+  no tracked file outside `.agents/skills` references the removed ids.
+- Rewrote this file from scratch; the retired-tooling guard passes again (the
+  previous local state refresh had reintroduced the retired name).
 
 ## Next
 
-1. Verify the six owned files contain no reference to the retired requirements tooling.
-2. Return the agent report to the coordinating session.
+1. Commit the skills change, lockfile and `AGENTS.md` routing edit, which are
+   currently uncommitted, once approved.
+2. Finish the coordinating parent task; `docs/PLAN.md` task 6 remains open.
+3. Have a person accept the built website and extension.
 
 ## Blockers
 
 - **Provider authorization.** Written permission is still required before any new
   provider is integrated: DropMail's public third-party and competitive-use terms,
   Mail.tm's competitive-use and attribution wording, and Guerrilla Mail's
-  redistribution terms. No new provider is advertised as SUPPORTED. The M25
-  outcome, drafted inquiry and resume conditions were recorded in `docs/HISTORY.md`
-  before the dated GOAL documents were removed.
+  redistribution terms. No new provider is advertised as SUPPORTED.
 - **Final visual and functional acceptance.** No test reads a rendered pixel; a
   person must accept the built website and extension.
 
@@ -41,4 +48,4 @@ in `docs/PRIVACY.md`, design decisions in `DESIGN.md` and `docs/DESIGN_SYSTEM.md
 
 ## Related threads
 
-- Parallel consolidation run `2026-11-30`; this file is owned by the instructions agent.
+- Setup change 2026-12-06 (this session); PR #274 merged the retired-tooling removal.
