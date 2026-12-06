@@ -92,13 +92,19 @@ button {
 .app-header__side--end {
   justify-content: flex-end;
 }
+/*
+ * The pill's words take the declared console ink directly (UI audit R9): the raw
+ * `opacity: 0.85` that dimmed it sat outside the measured pair regimen. Declared
+ * here as its own colour so the rule carries the pair it is held to —
+ * `--ink-on-console` on `--surface-console`, 14.25:1 in both schemes (`pairs.ts`).
+ */
 .app-header__pill {
   padding: var(--space-1) var(--space-3);
   border: var(--width-hairline) solid var(--ink-on-console);
   border-radius: var(--radius-md);
   font-family: var(--font-sans);
   font-size: var(--type-xs);
-  opacity: 0.85;
+  color: var(--ink-on-console);
 }
 
 .wordmark {
@@ -149,6 +155,12 @@ button {
   text-align: center;
   color: var(--ink-on-console);
 }
+/*
+ * The lede takes the declared console ink without the raw `opacity: 0.7` that
+ * dimmed it outside the measured pair regimen (UI audit R9) — the same declared
+ * pair as the pill above, `--ink-on-console` on `--surface-console` at 14.25:1
+ * in both schemes (`pairs.ts`).
+ */
 .hero__lede {
   max-width: var(--measure-prose);
   margin: var(--space-5) auto 0;
@@ -157,7 +169,6 @@ button {
   font-size: var(--type-sm);
   line-height: var(--leading-relaxed);
   text-align: center;
-  opacity: 0.7;
 }
 .hero__loading {
   margin: 0 auto;
@@ -938,8 +949,14 @@ button {
   color: var(--ink-on-console);
   font-size: var(--type-sm);
 }
+/*
+ * The footer note takes the declared console ink directly instead of the raw
+ * `opacity: 0.8` that dimmed it outside the measured pair regimen (UI audit R9):
+ * `--ink-on-console` on `--surface-console`, 14.25:1 in both schemes (`pairs.ts`).
+ * Its size still comes from `.page-footer p` above.
+ */
 .page-footer__note {
-  opacity: 0.8;
+  color: var(--ink-on-console);
 }
 .page-footer__nav a {
   color: var(--ink-on-console);
