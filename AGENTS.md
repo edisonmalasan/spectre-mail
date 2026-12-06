@@ -13,10 +13,13 @@ Project state lives in `docs/STATE.md`; behaviour in `docs/SPEC.md`.
 
 For this project only, **every role** uses the same model: provider `opencode`,
 model `opencode/tinsel-alpha-free`, variant `max`. This overrides Agent-kit's global
-routing for all roles - advisor, lead, implementation, bulk, researcher, auditor
-and verifier - including the auditor. It does not modify the kit's `MODELS.md`,
-`PREFS.md` or `routing.json`, and the managed block in `~/.claude/CLAUDE.md` is
-left untouched.
+routing for every layer - advisor, lead, implementation, bulk, researcher, auditor,
+verifier, designer and image. Project-level settings live in `.agent-kit/local/`
+(`MODELS.md` plus `routing.json`); this file is the authoritative override and
+those two files mirror it. The main Agent-kit repo at `~/Desktop/Agent-kit` is
+read-only for project routing: do not edit its `local/` files, do not re-run its
+installer for this project, and leave the managed block in `~/.claude/CLAUDE.md`
+untouched.
 
 **Delegation:** pass the assignment explicitly on every delegated or child task -
 provider `opencode` / `providerInstanceId: "opencode"`, model

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-06T04:16:08Z",
+  "roles": {
+    "advisor": {
+      "provider": "opencode",
+      "model": "opencode/tinsel-alpha-free",
+      "runsOn": "Child thread, OpenCode",
+      "providerInstanceId": "opencode"
+    },
+    "lead": {
+      "provider": "opencode",
+      "model": "opencode/tinsel-alpha-free",
+      "runsOn": "User's thread, OpenCode"
+    },
+    "implementation": {
+      "provider": "opencode",
+      "model": "opencode/tinsel-alpha-free",
+      "runsOn": "Child thread, OpenCode",
+      "providerInstanceId": "opencode"
+    },
+    "bulk": {
+      "provider": "opencode",
+      "model": "opencode/tinsel-alpha-free",
+      "runsOn": "Child thread, OpenCode",
+      "providerInstanceId": "opencode"
+    },
+    "researcher": {
+      "provider": "opencode",
+      "model": "opencode/tinsel-alpha-free",
+      "runsOn": "Child thread, OpenCode",
+      "providerInstanceId": "opencode"
+    },
+    "auditor": {
+      "provider": "opencode",
+      "model": "opencode/tinsel-alpha-free",
+      "runsOn": "Child thread, OpenCode, fresh context (high-stakes async)",
+      "providerInstanceId": "opencode"
+    },
+    "verifier": {
+      "provider": "opencode",
+      "model": "opencode/tinsel-alpha-free",
+      "runsOn": "Child thread, OpenCode, fresh context",
+      "providerInstanceId": "opencode"
+    },
+    "designer": {
+      "provider": "opencode",
+      "model": "opencode/tinsel-alpha-free",
+      "runsOn": "Child thread, OpenCode",
+      "providerInstanceId": "opencode"
+    },
+    "image": {
+      "provider": "opencode",
+      "model": "opencode/tinsel-alpha-free",
+      "runsOn": "Child thread, OpenCode",
+      "providerInstanceId": "opencode"
+    }
+  },
+  "leadEffort": {
+    "planning": "medium",
+    "default": "medium"
+  },
+  "excludedModels": [],
+  "excludedProviders": []
+}
