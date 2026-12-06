@@ -9,7 +9,8 @@
  * @module
  */
 
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 
 import type { Domain } from "@spectre-mail/core";
 
@@ -99,8 +100,43 @@ export function ActionToolbar({
 }: ActionToolbarProps) {
   const [pickerOpen, setPickerOpen] = useState(false);
 
+  /**
+   * The Change toggle, and the picker close every path through here (UI audit D4(b)).
+   *
+   * **One close, three returns.** Choosing an option, pressing Cancel, pressing Escape
+   * (handled on the toolbar below, so it fires from the toggle and from every option),
+   * and pressing the toggle again to close all close the expansion and put focus back
+   * on this toggle — the control that never unmounts, unlike the picker controls the
+   * close removes. Opening needs no focus call here: `DomainPicker` focuses its first
+   * option on mount. The toggle-close path's focus call is a no-op when focus already
+   * sits on the toggle, which is the "never left" case.
+   */
+  const changeToggleRef = useRef<HTMLButtonElement | null>(null);
+
+  const closePicker = useCallback((): void => {
+    setPickerOpen(false);
+    changeToggleRef.current?.focus();
+  }, []);
+
+  const togglePicker = useCallback((): void => {
+    if (pickerOpen) {
+      closePicker();
+      return;
+    }
+    setPickerOpen(true);
+  }, [closePicker, pickerOpen]);
+
+  const onToolbarKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLDivElement>): void => {
+      if (event.key === "Escape" && pickerOpen) {
+        closePicker();
+      }
+    },
+    [closePicker, pickerOpen],
+  );
+
   return (
-    <div className="toolbar">
+    <div className="toolbar" onKeyDown={onToolbarKeyDown}>
       <div className="toolbar__actions" data-testid="toolbar">
         <button
           type="button"
@@ -122,12 +158,13 @@ export function ActionToolbar({
         </button>
         <button
           type="button"
+          ref={changeToggleRef}
           className="toolbar__button"
-          onClick={() => setPickerOpen(true)}
+          onClick={togglePicker}
           disabled={changing}
           aria-busy={changing}
-          aria-haspopup="dialog"
           aria-expanded={pickerOpen}
+          aria-controls="domain-picker"
           data-testid="toolbar-change"
         >
           <Icon kind="change" />
@@ -152,14 +189,14 @@ export function ActionToolbar({
         <DomainPicker
           domains={domains}
           onAutomatic={() => {
-            setPickerOpen(false);
+            closePicker();
             onChange();
           }}
           onSelect={(domain) => {
-            setPickerOpen(false);
+            closePicker();
             onChange(domain);
           }}
-          onClose={() => setPickerOpen(false)}
+          onClose={closePicker}
         />
       )}
     </div>

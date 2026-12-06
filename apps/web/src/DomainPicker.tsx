@@ -6,8 +6,21 @@
  * picker offers automatic selection and says why no list is available, rather than
  * inventing names or hinting at a provider this build cannot reach.
  *
+ * ## Inline expansion, not a dialog (UI audit D4(b))
+ *
+ * The picker renders in normal flow under the Change toggle and pushes the content
+ * below it down, following the extension popup's `DomainChoices` pattern. DESIGN.md's
+ * No Overlap Rule admits no popover, so there is no `role="dialog"`, no absolute panel
+ * and no overlay: the container is a labelled `group`, the toggle carries
+ * `aria-expanded`/`aria-controls`, and opening moves focus to the first option
+ * (Automatic, which stays first) so the keyboard path is toggle -> first option.
+ * Closing — by choosing, by Cancel, by Escape, or by pressing the toggle again — is
+ * the caller's to focus back onto the toggle, which never unmounts.
+ *
  * @module
  */
+
+import { useEffect, useRef } from "react";
 
 import type { Domain } from "@spectre-mail/core";
 
@@ -19,10 +32,31 @@ export interface DomainPickerProps {
 }
 
 export function DomainPicker({ domains, onAutomatic, onSelect, onClose }: DomainPickerProps) {
+  /** The first option: Automatic, mounted first in every shape of this list. */
+  const firstOptionRef = useRef<HTMLButtonElement | null>(null);
+
+  // **Focus lands on the first option when the expansion mounts.** This component is
+  // only mounted while open, so an empty-deps effect is exactly "on open": the toggle
+  // keeps focus until the render commits, then the first option takes it, and Tab
+  // walks the options and Cancel in DOM order from there.
+  useEffect(() => {
+    firstOptionRef.current?.focus();
+  }, []);
+
   return (
-    <div className="domain-picker" role="dialog" aria-label="Choose an address domain">
+    <div
+      className="domain-picker"
+      id="domain-picker"
+      role="group"
+      aria-label="Choose an address domain"
+    >
       <p className="domain-picker__title">New address</p>
-      <button type="button" className="domain-picker__option" onClick={onAutomatic}>
+      <button
+        type="button"
+        className="domain-picker__option"
+        ref={firstOptionRef}
+        onClick={onAutomatic}
+      >
         Automatic — let the provider choose
       </button>
       {domains.length === 0 ? (
