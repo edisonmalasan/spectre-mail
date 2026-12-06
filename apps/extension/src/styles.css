@@ -390,6 +390,49 @@ body {
   overflow-wrap: anywhere;
 }
 
+/*
+ * The codes and the links found in an opened message.
+ *
+ * **Until now both were a bare `<ul>` of bare `<li>`s** — UA bullets and margins, a `<code>`
+ * in the inherited face — on a surface whose other two lists (the messages, the held
+ * mailboxes) are deliberately reset. So these carry the same reset: no markers, no UA
+ * margins, one column, rows that wrap their controls rather than overflowing them.
+ *
+ * **`width: 100%` is load-bearing**, for `.message-list`'s reason: the enclosing section
+ * sets `align-items: flex-start`, which would shrink the list to its longest row.
+ *
+ * **The code itself takes the mono face and the medium weight** — it is a value compared
+ * character by character, the same reason `.message__from` is monospace — and no other
+ * decoration: the controls beside it already carry `.control`'s treatment.
+ *
+ * **No new token**: the gap is a step this file already resolves, and every value below is
+ * a token or a permitted keyword, as the browser tier's sweep requires.
+ */
+.code-list,
+.link-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  width: 100%;
+}
+
+.code-list__item,
+.link-list__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.code-list code {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-medium);
+  color: var(--ink-primary);
+}
+
 .control {
   appearance: none;
   font: inherit;
@@ -439,9 +482,6 @@ body {
   list-style: none;
   margin: var(--space-2) 0 0;
   padding: 0;
-}
-.popup__domains li {
-  margin: 0 0 var(--space-2);
 }
 .popup__domains .control {
   width: 100%;
@@ -580,10 +620,16 @@ body {
  * one*; the ink step says *and this one is the one being shown*; the weight says the same thing at a
  * glance. A single background change would be satisfied by a hover, which is why the border is not
  * a background.
+ *
+ * **And deliberately no background.** This rule used to fill the checked entry with
+ * `--surface-sunken` — the very fill `.control:hover:not(:disabled)` paints on a hovered
+ * unchecked entry, so hovering another mailbox made it look like the chosen one. The three
+ * declarations above already carry the state, so the fill goes: at rest the checked entry is
+ * told apart by its accent border, ink and weight, and a hovered entry — checked or not — is
+ * told apart by the sunken fill every other control gets.
  */
 .panel__held-choice[aria-checked="true"] {
   color: var(--ink-primary);
-  background: var(--surface-sunken);
   border-color: var(--accent);
   font-weight: var(--weight-medium);
 }

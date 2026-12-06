@@ -1057,8 +1057,10 @@ test.describe("the side panel, in a real Chromium", () => {
      * **Four properties, and the reason for each** — a reader picking one of them and calling it
      * "the difference" is the trap `design.md` D6 names:
      *
-     * - `borderTopColor` and `backgroundColor` are what `[aria-checked="true"]` changes, so a rule
-     *   that set only a colour would be caught by them and a rule that set only a border would not.
+     * - `borderTopColor` is what `[aria-checked="true"]` changes, so a rule that set only a
+     *   colour would be caught by it and a rule that set only a border would not;
+     *   `backgroundColor` is what a *hover* changes, and the checked rule must not share that
+     *   fill at rest — the confusion the UI audit's extension findings name.
      * - `borderTopWidth` catches a rule that changed a colour without changing a width, which is
      *   invisible on a hover-only difference and is the shape `verification-actions`' focus work
      *   already recorded once in this repository.
@@ -1278,12 +1280,25 @@ test.describe("the side panel, in a real Chromium", () => {
 
       // **And specifically: not only a colour, and not only a border.** One property differing is
       // what `verification-actions`' focus work already recorded a rule satisfying by accident, so
-      // each of the four is required to differ from the other's value.
+      // the border is required to differ — and the background is required **not** to, which is
+      // changed from this case's first form and says why. The checked entry used to wear
+      // `--surface-sunken` at rest, the same fill a hover paints on an unchecked entry, so
+      // hovering another mailbox made it look chosen. The checked rule now carries no
+      // background (accent border, ink and weight carry the state), so at rest the two fills
+      // coincide — and a hover is what must now be shown to differ from the checked rest fill.
       const differs = (key: keyof typeof checkedBefore) =>
         checkedBefore[key] !== uncheckedBefore[key];
 
       expect(differs("borderTopColor") || differs("borderTopWidth")).toBe(true);
-      expect(differs("backgroundColor")).toBe(true);
+      expect(differs("backgroundColor")).toBe(false);
+
+      await entries.nth(1).hover();
+      const hoveredUnchecked = await styleOf(entries.nth(1));
+      expect(
+        hoveredUnchecked.backgroundColor,
+        "a hovered unchecked entry now shares the checked entry's rest fill",
+      ).not.toBe(checkedBefore.backgroundColor);
+      await panel.mouse.move(0, 0);
 
       // **A real border rather than `none`**, because `[aria-checked="true"] { border-color: … }` on a
       // control whose border is `none` computes identically in both states and is the most likely
@@ -1292,6 +1307,11 @@ test.describe("the side panel, in a real Chromium", () => {
 
       await entries.nth(1).click();
       await expect(panel.locator(".panel__address")).toHaveText(SECOND_ADDRESS);
+
+      // **The pointer is taken off the entry before the readings**, because a click leaves it
+      // on the pressed control — whose hover fill would otherwise be read as the checked
+      // entry's rest fill, the exact confusion this change removed.
+      await panel.mouse.move(0, 0);
 
       // **The difference followed the check**, which is what "distinguishable without pressing
       // anything" plus "distinguishable after" means: the same two style readings, swapped.
@@ -1602,6 +1622,28 @@ test.describe("the side panel, in a real Chromium", () => {
        */
       expect(codeMarking).not.toMatch(/verification link/iu);
       expect(linkMarking).not.toMatch(/one-time code/iu);
+
+      /**
+       * **And the link itself is named by its host, in the built panel.**
+       *
+       * The message is opened through its sole row's open control — named by the long
+       * "Read …" accessible name, not by this fixture's fetched subject, which the recorded
+       * listing does not carry (both recorded listings carry an empty subject, as
+       * `popup.spec.ts` records). The link is then found by role with the host the surface
+       * itself rendered beside it — read from `.message__link-host` rather than retyped
+       * from the fixture, so a renamed host in the recording moves both sides together and
+       * only a missing host in the name fails. The visible label stays "Open this link".
+       */
+      await linkRow.getByRole("button", { name: /^Read / }).click();
+      await expect(withALink.panel.locator('[data-testid="link-list"]')).toBeVisible();
+      const linkHost =
+        (await withALink.panel.locator(".message__link-host").first().textContent())?.trim() ?? "";
+      expect(linkHost, "the opened message rendered no link host beside its control").not.toBe("");
+      const link = withALink.panel.getByRole("link", {
+        name: new RegExp(linkHost.replaceAll(".", "\\.")),
+      });
+      await expect(link).toHaveAttribute("href", /^https:\/\//);
+      expect(await link.textContent()).toBe("Open this link");
 
       /** **The reader's control, in the surface whose absence is asserted elsewhere.** */
       await plantVerdictInto(linkRow, PANEL_VERDICT_WORDING.undetermined);

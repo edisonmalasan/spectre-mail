@@ -31,6 +31,9 @@
  * @vitest-environment jsdom
  */
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -667,10 +670,10 @@ describe("the panel renders the mailbox beside the page", () => {
       expect(screen.getByTestId("panel-host").textContent).not.toMatch(/asking/i);
     });
 
-    // **Named by what the control says, not by a fragment of it** — "Read" is the row's whole
-    // accessible name, and matching `/open/i` would have found nothing at all while looking as
-    // though it had looked in the right place.
-    fireEvent.click(screen.getByRole("button", { name: "Read" }));
+    // **Named by the row it opens** — the accessible name is the long form carrying the
+    // sender and subject ("Read Your sign-in code from Example"), and a query for exactly
+    // "Read" would now find nothing, the visible label notwithstanding.
+    fireEvent.click(screen.getByRole("button", { name: "Read Your sign-in code from Example" }));
 
     expect(session.openMessage).toHaveBeenCalledWith("m1");
     // **The host question was asked once, and the listing cost nothing of the panel's own** — the
@@ -762,12 +765,59 @@ describe("the panel renders the mailbox beside the page", () => {
     renderPanel({ session });
 
     expect(await screen.findByText("493028")).toBeDefined();
-    // **The destination's host is its own node beside the control**, because a control whose own
-    // accessible name carried the host would be a control whose name changed with every link.
+    // **The destination's host is its own node beside the control, and in its accessible
+    // name too.** The node is what a sighted reader checks; the name is all a person
+    // tabbing through links hears, so the link is now found by its host.
     expect(screen.getByText("verify.example.test")).toBeDefined();
-    expect(screen.getByRole("link", { name: /open/i }).getAttribute("href")).toBe(
-      "https://verify.example.test/confirm?t=abc",
+    const link = screen.getByRole("link", { name: /verify\.example\.test/ });
+    expect(link.getAttribute("href")).toBe("https://verify.example.test/confirm?t=abc");
+    expect(link.textContent).toBe("Open this link");
+
+    // **And both lists carry their reset hooks** — `.code-list` / `.link-list` and their
+    // item classes, whose rules remove the UA bullets and margins a bare list renders with.
+    expect(screen.getByTestId("code-list").classList.contains("code-list")).toBe(true);
+    expect(
+      screen.getByTestId("code-list").querySelector("li")?.classList.contains("code-list__item"),
+    ).toBe(true);
+    expect(screen.getByTestId("link-list").classList.contains("link-list")).toBe(true);
+    expect(
+      screen.getByTestId("link-list").querySelector("li")?.classList.contains("link-list__item"),
+    ).toBe(true);
+  });
+
+  /**
+   * **Two links, two names — each carrying its own host.**
+   *
+   * Every link once announced identically as "Open this link", and the host printed beside
+   * each was no part of any name. The visible label is unchanged on both; the accessible
+   * name is `PANEL_COPY.openLinkFor(hostname)` on each, so the two can be told apart — and
+   * acted on — without opening either.
+   */
+  it("names each verification link by its host, and differs per link", async () => {
+    installPlatform({ host: "signup.example.test" });
+    const secondLink = {
+      url: "https://other.example.test/confirm?t=def",
+      hostname: "other.example.test",
+      confidence: 0.6,
+    };
+    const session = stubSession({
+      kind: "ready",
+      mailbox: MAILBOX,
+      inbox: { kind: "notStarted" },
+      opened: { kind: "opened", message: { ...OPENED, links: [...OPENED.links, secondLink] } },
+    } as unknown as SessionState);
+
+    renderPanel({ session });
+
+    const links = await screen.findAllByRole("link", { name: /verification link at/ });
+    expect(links.map((link) => link.getAttribute("aria-label"))).toEqual([
+      "Open verification link at verify.example.test",
+      "Open verification link at other.example.test",
+    ]);
+    expect(screen.getByRole("link", { name: /other\.example\.test/ }).getAttribute("href")).toBe(
+      "https://other.example.test/confirm?t=def",
     );
+    expect(links.map((link) => link.textContent)).toEqual(["Open this link", "Open this link"]);
   });
 
   /**
@@ -968,6 +1018,70 @@ describe("the panel renders the mailbox beside the page", () => {
       PANEL_COPY.chooseMailbox(MAILBOX.address),
       PANEL_COPY.chooseMailbox(OLDER.address),
     ]);
+  });
+
+  /**
+   * **A chooser entry's address breaks after its `@`, and its text is the sentence unchanged.**
+   *
+   * The entries carry `overflow-wrap: anywhere`, which alone split a long address inside
+   * its domain — a domain split mid-word is an address copied wrong. `AddressText`'s
+   * `<wbr>` gives the one break opportunity the address display already uses, and because
+   * a `<wbr>` is no character in the text, each entry still reads exactly
+   * `PANEL_COPY.chooseMailbox(address)`.
+   */
+  it("puts a break opportunity after the @ in each chooser entry's address", async () => {
+    installPlatform({ host: "signup.example.test" });
+    renderPanel({ records: stubRecords({ held: [MAILBOX, OLDER], association: MAILBOX.id }) });
+
+    const list = await screen.findByTestId("panel-held");
+    const radios = [...list.querySelectorAll<HTMLElement>('[role="radio"]')];
+
+    expect(radios.map((entry) => entry.querySelector("wbr") !== null)).toEqual([true, true]);
+    expect(radios.map((entry) => entry.textContent)).toEqual([
+      PANEL_COPY.chooseMailbox(MAILBOX.address),
+      PANEL_COPY.chooseMailbox(OLDER.address),
+    ]);
+    for (const entry of radios) {
+      expect(entry.textContent).not.toContain("\u200b");
+    }
+  });
+
+  /**
+   * **The checked chooser entry no longer wears the hover fill.**
+   *
+   * Read from the shipped stylesheet, in the accent/press architecture tests' style: the
+   * `[aria-checked="true"]` rule must carry no `background` at all, while the `.control`
+   * hover rule keeps painting `--surface-sunken`. The checked state is still carried —
+   * accent border, primary ink, medium weight — so the two states cannot be confused
+   * whichever of them the pointer is on.
+   */
+  it("gives the checked chooser entry no background, so it cannot share the hover fill", () => {
+    // **Read from the working directory rather than `import.meta.url`** — this file runs
+    // under jsdom, which serves its modules over http, so there is no file URL to resolve.
+    const css = readFileSync(join(process.cwd(), "apps/extension/src/styles.css"), "utf8");
+    const bodyOf = (selector: string): string => {
+      const at = css.indexOf(selector);
+      expect(at, `${selector} is not in the extension stylesheet`).toBeGreaterThanOrEqual(0);
+      const open = css.indexOf("{", at);
+      const close = css.indexOf("}", open);
+      return css.slice(open, close);
+    };
+
+    const checked = bodyOf('.panel__held-choice[aria-checked="true"]');
+    expect(checked).not.toContain("background");
+    expect(checked).toContain("border-color: var(--accent)");
+    expect(checked).toContain("color: var(--ink-primary)");
+    expect(checked).toContain("font-weight: var(--weight-medium)");
+
+    const hovered = bodyOf(".control:hover:not(:disabled)");
+    expect(hovered).toContain("background: var(--surface-sunken)");
+
+    // **And the code/link lists are reset by a rule that exists**, which the class
+    // assertions above cannot see: a stylesheet that dropped these blocks would leave
+    // the hooks styled by nothing.
+    expect(bodyOf(".code-list,")).toContain("list-style: none");
+    expect(bodyOf(".link-list__item")).toBeDefined();
+    expect(bodyOf(".code-list code")).toContain("font-family: var(--font-mono)");
   });
 
   it("offers to create when this device holds nothing, and names no address as being that page's", async () => {
@@ -3029,7 +3143,7 @@ describe("the panel moves focus with its messages", () => {
   it("moves focus into the opened message on open, and back to its row on close", async () => {
     renderPanelWithListing([LISTED, SECOND_LISTED]);
 
-    const rows = await screen.findAllByRole("button", { name: "Read" });
+    const rows = await screen.findAllByRole("button", { name: /^Read / });
     const opener = rows[1];
     if (opener === undefined) throw new Error("the second row did not render");
     opener.focus();
@@ -3049,7 +3163,9 @@ describe("the panel moves focus with its messages", () => {
   it("falls back to the inbox heading on close when the opener row has gone", async () => {
     const session = renderPanelWithListing([LISTED]);
 
-    const opener = await screen.findByRole("button", { name: "Read" });
+    const opener = await screen.findByRole("button", {
+      name: "Read Your sign-in code from Example",
+    });
     opener.focus();
     fireEvent.click(opener);
     await screen.findByTestId("message-opened");
