@@ -59,13 +59,18 @@ Done); the main kit's global routing is unchanged by this project.
   the registered danger pair and sits after Keep with token separation; the
   no-fifth-hook constraint is lifted for that one control. Website Delete is
   single-step by documented design and was left as-is.
+- Fix stage 8 (audit D4 + D6) merged in PR #284: the website domain picker is
+  inline expansion with focus-in and focus-return to the toggle, options meet
+  the token touch target, and shipped CSS is restyled back to DESIGN.md
+  (radii, mono-means-data, one-breakpoint behaviour, 2px row edge, hero
+  border). Audit stages 1-8 are complete; opacity-dimmed text (R9) remains.
 
 ## Next
 
 1. Commit the `.agent-kit` project settings and the `AGENTS.md` routing edit,
    which are currently uncommitted, once approved.
-2. Schedule UI fix stage 8 in audit order (domain picker inline restructure
-   D4, then the D6 restyle-back to DESIGN.md as its own staged change).
+2. Clear the remaining audit leftover: opacity-dimmed text (R9) to declared
+   ink pairs, if measured pairs support it.
 3. Finish the coordinating parent task; `docs/PLAN.md` task 6 remains open.
 4. Have a person accept the built website and extension.
 
