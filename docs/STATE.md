@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-06 · Branch: main · Last commit: `ef9abea` Merge pull request #285 from edisonmalasan/fix/opacity-text-pairs
+Updated: 2026-12-06 · Branch: main · Last commit: `e8a1241` Merge pull request #286 from edisonmalasan/chore/project-agent-kit-settings
 
 ## Now
 
@@ -8,6 +8,8 @@ Agent-kit workflow: instructions in `AGENTS.md`, behaviour in `docs/SPEC.md`,
 provider measurements in `docs/PROVIDERS.md`, privacy facts in `docs/PRIVACY.md`,
 design decisions in `DESIGN.md` and `docs/DESIGN_SYSTEM.md`, milestone outcomes
 in `docs/HISTORY.md`. Project routing lives in `.agent-kit/local/` (see Done).
+The lead orchestration parent task is closed: audit stages 1-8 plus R9 are
+merged, and only the human gates under Blockers remain open.
 
 ## Done this session
 
@@ -28,11 +30,15 @@ in `docs/HISTORY.md`. Project routing lives in `.agent-kit/local/` (see Done).
 - Audit leftover R9 merged (PR #285): opacity-dimmed console text now uses the
   declared `ink-secondary-on-console` pair (7.28:1 both schemes, advisor
   ruling B), preserving supporting-text hierarchy inside the pair regimen.
+- Project routing settings committed (PR #286) and parent coordination closed:
+  `docs/PLAN.md` task 6 ticked by the lead after reconciling STATE, DECISIONS
+  and PLAN against the merged record (no contradictions found).
 
 ## Next
 
-1. Finish the coordinating parent task; `docs/PLAN.md` task 6 remains open.
-2. Have a person accept the built website and extension.
+1. Have a person accept the built website and extension (visual acceptance).
+2. Provider authorization replies arrive; sending the drafted inquiries and
+   answering them is human work, prepared in the provider research records.
 
 ## Blockers
 

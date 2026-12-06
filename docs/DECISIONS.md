@@ -58,3 +58,11 @@ Context: A three-leg audit against the installed Emil Kowalski design-engineerin
 Decision: Project form governs over Emil defaults where they conflict. Press feedback is the declared `translateY(1px)`, keyboard-suppressed; hover is gate-kept and empties to sunken on both clients; the shadow sheet is generated from `tokens.ts`; the domain picker becomes inline expansion; instant exits and simultaneous entrances stay declared; shipped CSS is restyled back to DESIGN.md as its own staged change; in-flight controls use busy treatment; focus handling and radiogroup arrows are baseline, not polish; the destructive confirm is differentiated by lifting the no-fifth-hook constraint.
 Consequences: Fix order is press feedback, then focus/radiogroup, then shadow generation, then hover/names/chooser fixes, then the two larger visual changes (picker restructure, restyle-back). Declared tokens govern every value; no literal durations, easings or colours are introduced by audit fixes.
 What would change it: A user decision to overtune DESIGN.md toward the shipped reference geometry, or advisor/lead review of the staged fixes showing a ruling does not hold.
+
+## 2026-12-06 Parent coordination closed
+
+Kind: Decided on delegation (lead, advisor consulted throughout)
+Context: The consolidation plan's task 6 (coordinate with the other agents' files and finish the parent task) stayed open while the lead ran the audit programme. That programme is now merged end to end: audit PR #276, fix stages 1-8 plus R9 in PRs #277-285, and the project-level routing settings in PR #286.
+Decision: Close task 6. The lead reconciled STATE, DECISIONS, PLAN and ROADMAP against the merged record (one stale Next line, now corrected; no contradictions between STATE and DECISIONS). Direction going forward is headline-only in STATE: the audit direction above is executed; remaining work is gated on humans, not on further autonomous implementation.
+Consequences: STATE Next lists only human gates - final visual acceptance of the built surfaces, and provider authorization replies. No new provider is integrated or advertised until written permission exists; no visual claim is made from tests.
+What would change it: A user direction to open a new programme, or a provider reply arriving that reopens integration work.
