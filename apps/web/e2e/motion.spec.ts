@@ -968,3 +968,77 @@ test("reduced motion removes the Copy control feedback as well", async ({ page }
     .evaluate((element) => getComputedStyle(element).animationName);
   expect(name, "reduced motion must remove the button feedback").toBe("none");
 });
+
+/**
+ * Press feedback (UI audit D1), read as Chromium computes it while a press is held.
+ *
+ * **All three arms in one test, for the sweep's reason:** "no move under keyboard or
+ * reduced motion" is satisfied by a press rule that never applies at all, so the pointer
+ * arm that must move comes first and the suppressions are read after it on the same
+ * control. The computed transform of a one-pixel translation is the matrix with `1` in
+ * its last term, read here rather than a screenshot.
+ *
+ * **The keyboard arm's precondition is its `active` + `focus-visible` pair.** Holding
+ * Space on the still-focused Copy control must put it in `:active` *and* `:focus-visible`
+ * (Chromium flips the heuristic to the keyboard modality on the key press itself,
+ * measured before this case was written), and only then does `transform: none` prove the
+ * guard suppressed the move rather than the press never registering.
+ */
+test("a pointer press moves a control one pixel, a keyboard press does not, and reduced motion removes the move", async ({
+  page,
+}) => {
+  await openFreshMailbox(page);
+  const copy = page.getByTestId("toolbar-copy");
+  await expect(copy).toBeVisible();
+
+  const read = () =>
+    copy.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        transform: style.transform,
+        active: element.matches(":active"),
+        focusVisible: element.matches(":focus-visible"),
+      };
+    });
+  expect((await read()).transform, "at rest the control carries no translation").toBe("none");
+
+  await copy.hover();
+  await page.mouse.down();
+  await expect
+    .poll(async () => (await read()).transform, {
+      message: "holding the pointer down must put the one-pixel press translation on the control",
+    })
+    .toBe("matrix(1, 0, 0, 1, 0, 1)");
+  const pressed = await read();
+  expect(pressed.active, "the pointer press registered as :active").toBe(true);
+  expect(pressed.focusVisible, "a pointer press is not a focus-visible press").toBe(false);
+  await page.mouse.up();
+
+  // The click above focused the control. Move the pointer away, then hold Space: a real
+  // keyboard activation on a focused control, with no pointer over it to confuse the arm.
+  await page.mouse.move(0, 0);
+  await page.keyboard.down(" ");
+  await expect
+    .poll(async () => (await read()).active, {
+      message: "holding Space must put the focused control in :active",
+    })
+    .toBe(true);
+  const keyboard = await read();
+  expect(keyboard.focusVisible, "a Space press is a focus-visible press").toBe(true);
+  expect(keyboard.transform, "a keyboard press gets no translation").toBe("none");
+  await page.keyboard.up(" ");
+
+  await page.emulateMedia({ reducedMotion: REDUCED });
+  await copy.hover();
+  await page.mouse.down();
+  await expect
+    .poll(async () => (await read()).active, {
+      message: "the reduced-motion pointer press still registered as :active",
+    })
+    .toBe(true);
+  expect((await read()).transform, "reduced motion removes the press translation whole").toBe(
+    "none",
+  );
+  await page.mouse.move(0, 0);
+  await page.mouse.up();
+});

@@ -105,6 +105,76 @@ test.describe("the affordance appears, and only when it can act", () => {
     expect(await affordanceCount(page)).toBe(1);
   });
 
+  /**
+   * Press feedback (UI audit D1) inside the shadow root, read while a press is held.
+   *
+   * **The same three arms as the popup case, in the order that keeps each reading honest:**
+   * the pointer arm moves first (a suppression nobody tested against a move proves
+   * nothing), releases happen off the control so no insertion unmounts the button
+   * mid-case, and the keyboard arm is last under no preference, because its keyup is the
+   * activation that inserts and takes the control away. The keyboard precondition is the
+   * `active` + `focus-visible` pair on the held Space — Chromium's heuristic flips to the
+   * keyboard modality on the key press itself, measured on the shipped surfaces.
+   */
+  test("moves one pixel under a pointer press, not under a keyboard press, and not under reduced motion", async () => {
+    const page = await openWithStoredMailbox();
+
+    await focusField(page, "react-input");
+    const button = affordanceButton(page);
+    await expect(button).toHaveText(INSERT_LABEL);
+
+    const read = () =>
+      button.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return {
+          transform: style.transform,
+          active: element.matches(":active"),
+          focusVisible: element.matches(":focus-visible"),
+        };
+      });
+    expect((await read()).transform, "at rest the control carries no translation").toBe("none");
+
+    await button.hover();
+    await page.mouse.down();
+    await expect
+      .poll(async () => (await read()).transform, {
+        message:
+          "holding the pointer down must put the one-pixel press translation on the shadow button",
+      })
+      .toBe("matrix(1, 0, 0, 1, 0, 1)");
+    const pressed = await read();
+    expect(pressed.active, "the pointer press registered as :active").toBe(true);
+    expect(pressed.focusVisible, "a pointer press is not a focus-visible press").toBe(false);
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await button.hover();
+    await page.mouse.down();
+    await expect
+      .poll(async () => (await read()).active, {
+        message: "the reduced-motion pointer press still registered as :active",
+      })
+      .toBe(true);
+    expect((await read()).transform, "reduced motion removes the press translation whole").toBe(
+      "none",
+    );
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.keyboard.down(" ");
+    await expect
+      .poll(async () => (await read()).active, {
+        message: "holding Space must put the focused shadow button in :active",
+      })
+      .toBe(true);
+    const keyboard = await read();
+    expect(keyboard.focusVisible, "a Space press is a focus-visible press").toBe(true);
+    expect(keyboard.transform, "a keyboard press gets no translation").toBe("none");
+    await page.keyboard.up(" ");
+  });
+
   test("keeps exactly one control when focus moves between two fields", async () => {
     const page = await openWithStoredMailbox();
 

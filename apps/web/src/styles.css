@@ -583,6 +583,40 @@ button {
   background-color: var(--surface-sunken);
 }
 
+/* ── Press ─────────────────────────────────────────────────────────────────────── */
+
+/*
+ * Press feedback (DESIGN.md "Active" and UI audit D1) — every pressable shape moves one
+ * pixel while pressed, and nothing scales.
+ *
+ * The guard is on every selector. `:not(:disabled)` excludes a control that cannot be
+ * pressed at all. `:not(:focus-visible)` is the keyboard/pointer separator Chromium offers
+ * a stylesheet — a control reached by keyboard matches `:focus-visible`, so holding Space
+ * on it gives no translation, while a pointer press on an unfocused control does. Its
+ * limit, measured in Chromium before this rule was written: a pointer press on a control
+ * that still carries keyboard focus keeps `:focus-visible` and gets no translation either.
+ * The match is the browser's focus heuristic rather than proof of which device pressed, no
+ * selector separates the two in every focus history, and the failure direction is the safe
+ * one — a missing one-pixel move on a pointer press, never motion on a keyboard press.
+ *
+ * No transition is declared; the move is immediate on press and gone on release, leaving
+ * the entrance-only motion doctrine intact. The reduced-motion block below removes the
+ * translation under the preference.
+ *
+ * `.control--primary` and `.address__copy` are named beside `.control` although the Copy
+ * control carries all three hooks, so coverage is auditable per shape rather than inferred
+ * from class co-occurrence.
+ */
+.control:active:not(:focus-visible):not(:disabled),
+.control--primary:active:not(:focus-visible):not(:disabled),
+.toolbar__button:active:not(:focus-visible):not(:disabled),
+.domain-picker__option:active:not(:focus-visible):not(:disabled),
+.domain-picker__cancel:active:not(:focus-visible):not(:disabled),
+.inbox-row:active:not(:focus-visible):not(:disabled),
+.address__copy:active:not(:focus-visible):not(:disabled) {
+  transform: translateY(1px);
+}
+
 /* ── Focus ─────────────────────────────────────────────────────────────────────── */
 
 .control:focus-visible,
@@ -639,6 +673,19 @@ button {
   .toast,
   .address__copy--copied {
     animation: none;
+  }
+  /* The press translation, removed whole rather than shortened. This rule repeats the press
+     rule's guarded selectors at equal specificity and sits after it, because only that
+     ordering overrides the pressed declaration. It is a separate rule from the animation
+     stop above, whose selector list is the entrances' and must stay exactly that. */
+  .control:active:not(:focus-visible):not(:disabled),
+  .control--primary:active:not(:focus-visible):not(:disabled),
+  .toolbar__button:active:not(:focus-visible):not(:disabled),
+  .domain-picker__option:active:not(:focus-visible):not(:disabled),
+  .domain-picker__cancel:active:not(:focus-visible):not(:disabled),
+  .inbox-row:active:not(:focus-visible):not(:disabled),
+  .address__copy:active:not(:focus-visible):not(:disabled) {
+    transform: none;
   }
 }
 

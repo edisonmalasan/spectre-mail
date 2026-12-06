@@ -1024,4 +1024,75 @@ test.describe("the primary action, as Chromium paints it", () => {
       }
     }
   });
+
+  /**
+   * Press feedback (UI audit D1), read as Chromium computes it while a press is held.
+   *
+   * **The stylesheet text is asserted in the architecture suite; this case is what the
+   * text does.** The pointer arm must move first, because "no move on keyboard" is
+   * satisfied by a press rule that never applies. Releases happen off the control for the
+   * reason the pair case above records (a mouseup here would create a mailbox and unmount
+   * the button), and the keyboard arm runs last, under no preference again, because its
+   * keyup is the one release that does activate the primary — after every reading is taken.
+   *
+   * **Its precondition is the `active` + `focus-visible` pair**, read on the held Space: a
+   * keyboard press on the still-focused control is `:active` and `:focus-visible`
+   * together (Chromium's heuristic flips on the key press itself — measured), and only
+   * then does `transform: none` prove the guard, rather than a press that never registered.
+   */
+  test("moves one pixel under a pointer press, not under a keyboard press, and not under reduced motion", async () => {
+    const page = await openPopup();
+    const primary = page.getByRole("button", { name: PRIMARY_ACTION_NAME });
+    await expect(primary).toBeVisible();
+
+    const read = () =>
+      primary.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return {
+          transform: style.transform,
+          active: element.matches(":active"),
+          focusVisible: element.matches(":focus-visible"),
+        };
+      });
+    expect((await read()).transform, "at rest the control carries no translation").toBe("none");
+
+    await primary.hover();
+    await page.mouse.down();
+    await expect
+      .poll(async () => (await read()).transform, {
+        message: "holding the pointer down must put the one-pixel press translation on the control",
+      })
+      .toBe("matrix(1, 0, 0, 1, 0, 1)");
+    const pressed = await read();
+    expect(pressed.active, "the pointer press registered as :active").toBe(true);
+    expect(pressed.focusVisible, "a pointer press is not a focus-visible press").toBe(false);
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await primary.hover();
+    await page.mouse.down();
+    await expect
+      .poll(async () => (await read()).active, {
+        message: "the reduced-motion pointer press still registered as :active",
+      })
+      .toBe(true);
+    expect((await read()).transform, "reduced motion removes the press translation whole").toBe(
+      "none",
+    );
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.keyboard.down(" ");
+    await expect
+      .poll(async () => (await read()).active, {
+        message: "holding Space must put the focused control in :active",
+      })
+      .toBe(true);
+    const keyboard = await read();
+    expect(keyboard.focusVisible, "a Space press is a focus-visible press").toBe(true);
+    expect(keyboard.transform, "a keyboard press gets no translation").toBe("none");
+    await page.keyboard.up(" ");
+  });
 });
