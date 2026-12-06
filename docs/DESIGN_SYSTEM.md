@@ -81,21 +81,21 @@ it declares closed: **identity**, **verification**, **state**, **forward motion*
 every declaration in either client's stylesheet that names one of the four accent tokens, with
 the job that declaration serves.
 
-| File                            | Selector                                                                                                        | Declaration                                      | Job                                       |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------- |
-| `apps/web/src/styles.css`       | `.wordmark__mark`                                                                                               | `color: var(--accent)`                           | Identity — the brand mark                 |
-| `apps/web/src/styles.css`       | `.toolbar__button:hover:not(:disabled)`                                                                         | `background-color: var(--surface-accent)`        | State — the action under the pointer      |
-| `apps/web/src/styles.css`       | `.control--primary`                                                                                             | `background-color: var(--accent)`                | Forward motion — the primary fill         |
-| `apps/web/src/styles.css`       | `.control--primary`                                                                                             | `border-color: var(--accent)`                    | Forward motion — its boundary             |
-| `apps/web/src/styles.css`       | `.control:focus-visible, .toolbar__button:focus-visible, .inbox-row:focus-visible, .link__anchor:focus-visible` | `outline: var(--width-focus) solid var(--focus)` | The ring - named above the list           |
-| `apps/web/src/styles.css`       | `.page-footer__nav a:focus-visible`                                                                             | `outline: var(--width-focus) solid var(--focus)` | The ring - footer route links             |
-| `apps/web/src/styles.css`       | `.inbox-row--carries`                                                                                           | `background-color: var(--surface-accent)`        | Verification - a row's marking rule       |
-| `apps/web/src/styles.css`       | `.domain-picker__option:hover:not(:disabled), .domain-picker__cancel:hover:not(:disabled)`                      | `background-color: var(--surface-accent)`        | State - a domain choice under the pointer |
-| `apps/web/src/styles.css`       | `.domain-picker__option:focus-visible, .domain-picker__cancel:focus-visible`                                    | `outline: var(--width-focus) solid var(--focus)` | The ring - the picker's keyboard focus    |
-| `apps/extension/src/styles.css` | `.control--primary`                                                                                             | `background: var(--accent)`                      | Forward motion — the primary fill         |
-| `apps/extension/src/styles.css` | `.control--primary`                                                                                             | `border-color: var(--accent)`                    | Forward motion — its boundary             |
-| `apps/extension/src/styles.css` | `.panel__held-choice[aria-checked="true"]`                                                                      | `border-color: var(--accent)`                    | State — the entry being shown             |
-| `apps/extension/src/styles.css` | `.control:focus-visible`                                                                                        | `outline: var(--width-focus) solid var(--focus)` | The ring — named above the list           |
+| File                            | Selector                                                                                                        | Declaration                                                   | Job                                       |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------- |
+| `apps/web/src/styles.css`       | `.wordmark__mark`                                                                                               | `color: var(--accent)`                                        | Identity — the brand mark                 |
+| `apps/web/src/styles.css`       | `.toolbar__button:hover:not(:disabled)`                                                                         | `background-color: var(--surface-accent)`                     | State — the action under the pointer      |
+| `apps/web/src/styles.css`       | `.control--primary`                                                                                             | `background-color: var(--accent)`                             | Forward motion — the primary fill         |
+| `apps/web/src/styles.css`       | `.control--primary`                                                                                             | `border-color: var(--accent)`                                 | Forward motion — its boundary             |
+| `apps/web/src/styles.css`       | `.control:focus-visible, .toolbar__button:focus-visible, .inbox-row:focus-visible, .link__anchor:focus-visible` | `outline: var(--width-focus) solid var(--focus)`              | The ring - named above the list           |
+| `apps/web/src/styles.css`       | `.page-footer__nav a:focus-visible`                                                                             | `outline: var(--width-focus) solid var(--focus)`              | The ring - footer route links             |
+| `apps/web/src/styles.css`       | `.inbox-row--carries`                                                                                           | `border-inline-start: var(--width-focus) solid var(--accent)` | Verification - a row's marking rule       |
+| `apps/web/src/styles.css`       | `.domain-picker__option:hover:not(:disabled), .domain-picker__cancel:hover:not(:disabled)`                      | `background-color: var(--surface-accent)`                     | State - a domain choice under the pointer |
+| `apps/web/src/styles.css`       | `.domain-picker__option:focus-visible, .domain-picker__cancel:focus-visible`                                    | `outline: var(--width-focus) solid var(--focus)`              | The ring - the picker's keyboard focus    |
+| `apps/extension/src/styles.css` | `.control--primary`                                                                                             | `background: var(--accent)`                                   | Forward motion — the primary fill         |
+| `apps/extension/src/styles.css` | `.control--primary`                                                                                             | `border-color: var(--accent)`                                 | Forward motion — its boundary             |
+| `apps/extension/src/styles.css` | `.panel__held-choice[aria-checked="true"]`                                                                      | `border-color: var(--accent)`                                 | State — the entry being shown             |
+| `apps/extension/src/styles.css` | `.control:focus-visible`                                                                                        | `outline: var(--width-focus) solid var(--focus)`              | The ring — named above the list           |
 
 **The table is an inventory and `tests/architecture/accent-inventory.test.ts` holds it to the
 tree in both directions**: a declaration added to a stylesheet and not here fails, and a row
@@ -113,8 +113,9 @@ are recorded rather than repaired.**
   `.confirmation`, `.steps__name` and `.reasons__claim`, none of which served one of the five
   jobs. Those rules are gone from the stylesheet along with the sections they styled, so the
   rows were removed rather than left describing declarations no stylesheet carries. The
-  toolbar's hover tint and the row's marking tint are the two `--surface-accent` uses that
-  remain.
+  toolbar's hover tint remains; the row's marking tint was replaced by its 2px accent rule
+  when the stylesheet was restyled to DESIGN.md (D6(b)), so the row's declaration now names
+  `--accent`.
 
 **Neither is repaired here.** Moving three declarations off the accent changes what the page
 looks like, and widening the record changes what it claims; both belong to a change that owns
