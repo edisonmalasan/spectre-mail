@@ -27,12 +27,17 @@ Done); the main kit's global routing is unchanged by this project.
 - Audited the UI on Emil Kowalski criteria across website, popup/panel and the
   in-page control (`docs/UI-AUDIT.md`); advisor ruled on nine decisions, fix
   order and direction recorded there and in `docs/DECISIONS.md`.
+- Fix stage 1 (audit D1) merged in PR #277: guarded `:active` one-pixel press
+  on website, extension and in-page shadow controls, keyboard-suppressed, no
+  transitions added; architecture assertions plus held-press browser cases on
+  all three surfaces, falsified per surface with byte-identical restore.
 
 ## Next
 
 1. Commit the `.agent-kit` project settings and the `AGENTS.md` routing edit,
    which are currently uncommitted, once approved.
-2. Schedule the UI fix stages in audit order (press feedback first).
+2. Schedule UI fix stage 2 in audit order (extension focus handling and
+   radiogroup arrow keys), then shadow-sheet generation.
 3. Finish the coordinating parent task; `docs/PLAN.md` task 6 remains open.
 4. Have a person accept the built website and extension.
 
