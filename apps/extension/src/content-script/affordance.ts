@@ -202,7 +202,7 @@ export const FIELD_CHOICE_STYLES = `
     cursor: pointer;
     white-space: nowrap;
   }
-  .dismiss:hover { background: #3b3b41; }
+  @media (hover: hover) and (pointer: fine) { .dismiss:hover:not(:disabled) { background: #3b3b41; } }
   .dismiss:focus-visible { outline: ${FOCUS_WIDTH} solid ${FOCUS_LIGHT}; outline-offset: ${FOCUS_OFFSET}; box-shadow: 0 0 0 ${NEUTRAL_RING_SPREAD} ${NEUTRAL_RING}; }
   @media (prefers-color-scheme: dark) {
     .preferred { border-color: ${ACCENT_DARK}; }
@@ -310,6 +310,14 @@ export const AFFORDANCE_UNCONFIRMED_LABEL = "Could not confirm an address";
  * (measured). Under the reduced-motion preference the move is removed whole, per the
  * project doctrine, by the block at the end of the sheet.
  *
+ * **The hover repaint is gated the same way on every surface** (UI audit D3): the generic
+ * `button:hover` rule and the dismiss rule in {@link FIELD_CHOICE_STYLES} sit inside
+ * `@media (hover: hover) and (pointer: fine)` and carry `:not(:disabled)`, so a touch tap
+ * leaves no hover fill behind and a control waiting on a request does not paint one. The
+ * hover colour itself is unchanged — it is one of this sheet's uncovered literals, with no
+ * declared token carrying the same value, so repainting it to the clients' sunken form
+ * would be a visual change no declared equivalent covers.
+ *
  * Exported so the drift guard can read the generated sheet itself, not a copy of its text.
  */
 export const SHADOW_STYLES = `
@@ -324,7 +332,7 @@ export const SHADOW_STYLES = `
     cursor: pointer;
     white-space: nowrap;
   }
-  button:hover { background: #3b3b41; }
+  @media (hover: hover) and (pointer: fine) { button:hover:not(:disabled) { background: #3b3b41; } }
   button:focus-visible { outline: ${FOCUS_WIDTH} solid ${FOCUS_LIGHT}; outline-offset: ${FOCUS_OFFSET}; box-shadow: 0 0 0 ${NEUTRAL_RING_SPREAD} ${NEUTRAL_RING}; }
   button[disabled] { background: #2f2f33; border-color: #55555c; cursor: progress; }
   button:active:not(:focus-visible):not(:disabled) { transform: translateY(1px); }

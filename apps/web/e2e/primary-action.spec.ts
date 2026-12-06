@@ -127,11 +127,14 @@ test.describe("the primary action", () => {
 
       // **The precondition, adapted to the rebuilt stylesheet.** The page used to
       // repaint the primary action to `--surface-sunken` on hover, so the old
-      // precondition required the fill to change; the rebuilt stylesheet deliberately
-      // keeps `--accent` in both states (`.control--primary:hover:not(:disabled)` restates
-      // the same fill). Requiring a repaint would now fail on a correct page. What must
-      // still be established is that the pointer really is over the control, otherwise
-      // the "hovered" reading would just be another rest reading.
+      // precondition required the fill to change; the rebuilt stylesheet then kept
+      // `--accent` in both states (`.control--primary:hover:not(:disabled)` restated
+      // the same fill). UI audit D3 has since restored the declared empty-on-hover
+      // form — the fill empties to `--surface-sunken` and the label returns to
+      // `--ink-primary`, inside the `(hover: hover) and (pointer: fine)` gate — so a
+      // repaint is required again. What must still be established either way is that
+      // the pointer really is over the control, otherwise the "hovered" reading would
+      // just be another rest reading.
       await expect
         .poll(() => primary.evaluate((element) => element.matches(":hover")), {
           message: `${scheme}: the pointer must be over the primary action before it is read`,
@@ -181,5 +184,72 @@ test.describe("the primary action", () => {
         ).toBe(true);
       }
     }
+  });
+
+  /**
+   * The hover gate, read as Chromium computes it (UI audit D3): the same pointer over
+   * the same control repaints under a fine pointer and does not repaint under a touch
+   * one, because every hover rule sits inside `@media (hover: hover) and
+   * (pointer: fine)`.
+   *
+   * **Both arms carry their preconditions, because each arm alone can pass vacuously.**
+   * The touch arm requires `matches(":hover")` true beside the gate reading false: a
+   * pointer that never registered would leave the fill at rest on an ungated stylesheet
+   * too. The fine arm requires the gate true and the fill changed, so the touch arm is
+   * measuring the gate rather than a hover that never happens anywhere. The reads are
+   * relative (rest against hovered), so no colour is typed here; the declaration the
+   * repaint paints is held by `tests/architecture/hover-gating.test.ts`.
+   */
+  test("repaints on hover under a fine pointer and not under a touch one", async ({ browser }) => {
+    const readAt = async (page: import("@playwright/test").Page, touch: boolean) => {
+      await openFreshMailbox(page);
+      const primary = page.getByTestId("address-copy");
+      await expect(primary).toBeVisible();
+
+      const rest = await primary.evaluate((element) => getComputedStyle(element).backgroundColor);
+      const box = await primary.boundingBox();
+      if (box === null) throw new Error("the primary action must have a box to hover");
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await expect
+        .poll(() => primary.evaluate((element) => element.matches(":hover")), {
+          message: "the pointer must be over the primary action before it is read",
+        })
+        .toBe(true);
+      const gated = await page.evaluate(
+        () => matchMedia("(hover: hover) and (pointer: fine)").matches,
+      );
+      const hovered = await primary.evaluate(
+        (element) => getComputedStyle(element).backgroundColor,
+      );
+      return { rest, hovered, gated, touch };
+    };
+
+    const arm = async (touch: boolean) => {
+      const context = await browser.newContext(
+        touch ? { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } } : {},
+      );
+      try {
+        return await readAt(await context.newPage(), touch);
+      } finally {
+        await context.close();
+      }
+    };
+
+    const fine = await arm(false);
+    expect(fine.gated, "a fine-pointer context reports the hover gate matching").toBe(true);
+    expect(
+      fine.hovered,
+      "a fine-pointer hover repaints the primary fill (the empty-on-hover form)",
+    ).not.toBe(fine.rest);
+
+    const touched = await arm(true);
+    expect(
+      touched.gated,
+      "a touch context reports the hover gate not matching — without this the next assertion measures nothing",
+    ).toBe(false);
+    expect(
+      touched.hovered,
+      "a touch-context hover leaves the primary fill at rest: no hover paint sticks after a tap",
+    ).toBe(touched.rest);
   });
 });

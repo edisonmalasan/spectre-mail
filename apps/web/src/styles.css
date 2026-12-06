@@ -270,9 +270,11 @@ button {
   text-align: start;
   cursor: pointer;
 }
-.domain-picker__option:hover,
-.domain-picker__cancel:hover {
-  background-color: var(--surface-accent);
+@media (hover: hover) and (pointer: fine) {
+  .domain-picker__option:hover:not(:disabled),
+  .domain-picker__cancel:hover:not(:disabled) {
+    background-color: var(--surface-accent);
+  }
 }
 .domain-picker__empty {
   margin: 0 0 var(--space-3);
@@ -356,8 +358,10 @@ button {
   font-size: var(--type-base);
   cursor: pointer;
 }
-.toolbar__button:hover {
-  background-color: var(--surface-accent);
+@media (hover: hover) and (pointer: fine) {
+  .toolbar__button:hover:not(:disabled) {
+    background-color: var(--surface-accent);
+  }
 }
 .toolbar__button:disabled {
   color: var(--ink-muted);
@@ -433,8 +437,10 @@ button {
   width: 100%;
   padding: var(--space-4);
 }
-.inbox-row:hover {
-  background-color: var(--surface-sunken);
+@media (hover: hover) and (pointer: fine) {
+  .inbox-row:hover:not(:disabled) {
+    background-color: var(--surface-sunken);
+  }
 }
 .inbox-row__sender {
   margin: 0;
@@ -574,8 +580,21 @@ button {
   color: var(--ink-on-accent);
   border-color: var(--accent);
 }
-.control--primary:hover:not(:disabled) {
-  background-color: var(--accent);
+/*
+ * Hover (DESIGN.md "Hover" and "Primary", UI audit D3) — the fill empties to the sunken
+ * surface and the label returns to the primary ink, for the quiet control and the primary
+ * alike; the primary keeps its accent boundary, which is what is not restated here. The
+ * rule sits inside the hover-capability gate, so a touch tap never leaves this repaint
+ * behind, and every selector carries `:not(:disabled)` beside the gate. This is the form
+ * the extension stylesheet already ships; the toolbar, picker and row hover rules above
+ * carry the same gate and guard in place.
+ */
+@media (hover: hover) and (pointer: fine) {
+  .control:hover:not(:disabled),
+  .control--primary:hover:not(:disabled) {
+    background-color: var(--surface-sunken);
+    color: var(--ink-primary);
+  }
 }
 .control:disabled {
   cursor: not-allowed;
