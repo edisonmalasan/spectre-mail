@@ -491,12 +491,12 @@ body {
  * So the fill empties under the pointer and the label returns to the page ink, exactly as
  * every quiet control here already does.
  *
- * **It is a `:hover` override and not an `:active` one, and that is measured rather than
- * convenient.** A mouse press is also a hover, so this rule already governs the pressed
- * state; a keyboard activation fires `:active` without `:hover`, and it therefore keeps
- * `.control--primary`'s own `--ink-on-accent` on `--accent` — the rest pair, which is
- * readable. Nothing here empties the fill without a pointer, so nothing here needs an
- * `:active` sibling.
+ * **It is a `:hover` override, and the press translation beside it is a guarded `:active`
+ * rule.** A mouse press is also a hover, so this rule already governs the pressed fill; the
+ * declared press move (one pixel down, UI audit D1) lives in the `:active` rule after this
+ * one, guarded by `:not(:focus-visible)` so a keyboard activation gets no translation and
+ * keeps this control's rest pair — `--ink-on-accent` on `--accent`, which is readable.
+ * Nothing here empties the fill without a pointer, so a keyboard press changes no fill.
  *
  * **This selector ties with `.control:hover:not(:disabled)` and sits after it**, so source
  * order is what decides — the same arrangement the mailbox chooser's rules below use on
@@ -505,6 +505,32 @@ body {
  */
 .control--primary:hover:not(:disabled) {
   color: var(--ink-primary);
+}
+
+/*
+ * Press feedback (DESIGN.md "Active" and UI audit D1) — every pressable shape in the popup
+ * and the panel moves one pixel while pressed, and nothing scales. The `.control` family is
+ * the whole pressable population here: the domain choices, the message row's open control,
+ * the chooser entries and the link styled as a control are all `.control` elements, and
+ * `.panel__held-choice` and `.control--primary` are named beside it so coverage is auditable
+ * per shape rather than inferred from class co-occurrence.
+ *
+ * The guard is on every selector. `:not(:disabled)` excludes a control that cannot be
+ * pressed. `:not(:focus-visible)` is the separator Chromium offers a stylesheet — a control
+ * reached by keyboard matches `:focus-visible`, so holding Space on it gives no translation,
+ * while a pointer press on an unfocused control does. Measured limit: a pointer press on a
+ * control that still carries keyboard focus keeps `:focus-visible` and gets no translation
+ * either. The match is the browser's heuristic rather than proof of which device pressed,
+ * and the failure direction is the safe one — no move on that pointer press, never motion on
+ * a keyboard press.
+ *
+ * No transition is declared; the move is immediate on press and gone on release. The
+ * reduced-motion block below removes the translation under the preference.
+ */
+.control:active:not(:focus-visible):not(:disabled),
+.control--primary:active:not(:focus-visible):not(:disabled),
+.panel__held-choice:active:not(:focus-visible):not(:disabled) {
+  transform: translateY(1px);
 }
 
 /*
@@ -569,15 +595,19 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   /*
-   * Present, and empty of motion.
+   * The removal, now with something to remove.
    *
-   * **Every animated declaration in this file is inside a `@media` that guards it, and
-   * this block is the removal.** There is currently nothing to remove — no `transition`,
-   * no `animation` — and this block exists because `visual-system` requires a
-   * reduced-motion path to exist as a requirement rather than as an intention, and
-   * because a later slice adding motion must find this rule already here rather than
-   * rediscover that the stylesheet has no removal path.
+   * **The press translation is removed whole, not shortened** — the project doctrine is
+   * removal under this preference, and a one-pixel move is movement all the same. There is
+   * still no transition and no animation in this file to remove; this rule is the whole
+   * block, and it repeats the press rule's guarded selectors because only an
+   * equal-specificity selector placed later overrides the press declaration.
    */
+  .control:active:not(:focus-visible):not(:disabled),
+  .control--primary:active:not(:focus-visible):not(:disabled),
+  .panel__held-choice:active:not(:focus-visible):not(:disabled) {
+    transform: none;
+  }
 }
 
 /*

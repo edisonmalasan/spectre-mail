@@ -209,6 +209,16 @@ export const AFFORDANCE_UNCONFIRMED_LABEL = "Could not confirm an address";
  * default for a disabled button in a shadow root is derived from the *user agent* sheet and says
  * nothing about whether this control looks like itself on a stranger's page — which is the property
  * the whole shadow root exists to provide.
+ *
+ * **Press feedback is the declared one-pixel move, on the generic `button` rule** (UI audit
+ * D1), guarded against both `:focus-visible` and `:disabled`. Because the asking control
+ * appends its own styles to this same sheet, the one rule covers its choices and its dismiss
+ * as well as this button — they are buttons in a root using this sheet, and a second
+ * declaration would be a second place to drift. The guard is Chromium's heuristic separator:
+ * a keyboard press on a keyboard-focused control matches `:focus-visible` and gets no move,
+ * and a pointer press on a control still carrying keyboard focus is suppressed too
+ * (measured). Under the reduced-motion preference the move is removed whole, per the
+ * project doctrine, by the block at the end of the sheet.
  */
 const SHADOW_STYLES = `
   :host { all: initial; }
@@ -225,6 +235,10 @@ const SHADOW_STYLES = `
   button:hover { background: #3b3b41; }
   button:focus-visible { outline: 2px solid #7c6cf0; outline-offset: 2px; }
   button[disabled] { background: #2f2f33; border-color: #55555c; cursor: progress; }
+  button:active:not(:focus-visible):not(:disabled) { transform: translateY(1px); }
+  @media (prefers-reduced-motion: reduce) {
+    button:active:not(:focus-visible):not(:disabled) { transform: none; }
+  }
 `;
 
 /** What the affordance hands back so a caller can look at it and take it away again. */
