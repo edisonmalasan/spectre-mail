@@ -18,6 +18,8 @@ colors:
   ink-primary-dark: "#ecedf0"
   ink-secondary: "#4a4a52"
   ink-secondary-dark: "#b0b0b8"
+  ink-secondary-on-console: "#b0b0b8"
+  ink-secondary-on-console-dark: "#b0b0b8"
   ink-muted: "#5e5e68"
   ink-muted-dark: "#96969f"
   ink-accent: "#4a2fb8"

@@ -201,6 +201,12 @@ export const PAIRS: readonly ContrastPair[] = [
     threshold: BODY_TEXT,
     what: "Copy on the dark tool band. The console is dark in both schemes, so its ink is declared separately rather than borrowed from an ink that flips with the scheme.",
   },
+  {
+    ink: "ink-secondary-on-console",
+    surface: "surface-console",
+    threshold: BODY_TEXT,
+    what: "Supporting copy on the dark console band — the header pills, the hero lede, the footer note. Declared separately from `ink-secondary` because that ink measures 1.79:1 on the console in the light scheme (below even the large-text threshold); `ink-secondary-on-console` carries the dark scheme's `ink-secondary` value in both schemes and measures 7.28:1 against the scheme-invariant console. Before this token those sites dimmed `--ink-on-console` with raw `opacity` (0.7–0.85), measuring 7.66:1–10.66:1 effective but outside the measured regimen (UI audit R9, advisor ruling B).",
+  },
 
   // ── Failure ─────────────────────────────────────────────────────────────────────
   {

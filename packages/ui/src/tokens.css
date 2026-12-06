@@ -24,6 +24,7 @@
   --surface-danger: #fbeeee;
   --ink-primary: #16161a;
   --ink-secondary: #4a4a52;
+  --ink-secondary-on-console: #b0b0b8;
   --ink-muted: #5e5e68;
   --ink-accent: #4a2fb8;
   --ink-danger: #a4262c;
@@ -103,6 +104,7 @@
     --surface-danger: #2a1618;
     --ink-primary: #ecedf0;
     --ink-secondary: #b0b0b8;
+    --ink-secondary-on-console: #b0b0b8;
     --ink-muted: #96969f;
     --ink-accent: #b8a4f7;
     --ink-danger: #f0928f;

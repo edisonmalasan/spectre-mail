@@ -92,13 +92,20 @@ button {
 .app-header__side--end {
   justify-content: flex-end;
 }
+/*
+ * The pill's words take the declared supporting console ink directly (UI audit
+ * R9, advisor ruling B): the raw `opacity: 0.85` that dimmed the console ink sat
+ * outside the measured pair regimen, so the dimming is tokenized instead —
+ * `--ink-secondary-on-console` on `--surface-console`, 7.28:1 in both schemes
+ * (`pairs.ts`). The border keeps `--ink-on-console`.
+ */
 .app-header__pill {
   padding: var(--space-1) var(--space-3);
   border: var(--width-hairline) solid var(--ink-on-console);
   border-radius: var(--radius-md);
   font-family: var(--font-sans);
   font-size: var(--type-xs);
-  opacity: 0.85;
+  color: var(--ink-secondary-on-console);
 }
 
 .wordmark {
@@ -149,15 +156,21 @@ button {
   text-align: center;
   color: var(--ink-on-console);
 }
+/*
+ * The lede takes the declared supporting console ink (UI audit R9, advisor
+ * ruling B) in place of the raw `opacity: 0.7` that dimmed the console ink
+ * outside the measured pair regimen — the dimming is tokenized: the same
+ * declared pair as the pill above, `--ink-secondary-on-console` on
+ * `--surface-console` at 7.28:1 in both schemes (`pairs.ts`).
+ */
 .hero__lede {
   max-width: var(--measure-prose);
   margin: var(--space-5) auto 0;
-  color: var(--ink-on-console);
+  color: var(--ink-secondary-on-console);
   font-family: var(--font-sans);
   font-size: var(--type-sm);
   line-height: var(--leading-relaxed);
   text-align: center;
-  opacity: 0.7;
 }
 .hero__loading {
   margin: 0 auto;
@@ -938,8 +951,15 @@ button {
   color: var(--ink-on-console);
   font-size: var(--type-sm);
 }
+/*
+ * The footer note takes the declared supporting console ink (UI audit R9,
+ * advisor ruling B) instead of the raw `opacity: 0.8` that dimmed the console
+ * ink outside the measured pair regimen: `--ink-secondary-on-console` on
+ * `--surface-console`, 7.28:1 in both schemes (`pairs.ts`). Its size still
+ * comes from `.page-footer p` above.
+ */
 .page-footer__note {
-  opacity: 0.8;
+  color: var(--ink-secondary-on-console);
 }
 .page-footer__nav a {
   color: var(--ink-on-console);
