@@ -45,14 +45,18 @@ Done); the main kit's global routing is unchanged by this project.
   and quiet controls use the declared empty-on-hover form. Lead rulings: the
   toolbar/picker accent tint and the shadow hover grey stay (no declared
   equivalent paint there yet; revisited at the D6 restyle).
+- Fix stage 5 (operability) merged in PR #281: extension rows/links carry
+  distinguishing accessible names, the checked chooser entry no longer shares
+  the hover fill, chooser and sender addresses break after `@`, the dead
+  domain-list rule is gone, domain rows disable while creating, and code/link
+  lists are styled with declared tokens.
 
 ## Next
 
 1. Commit the `.agent-kit` project settings and the `AGENTS.md` routing edit,
    which are currently uncommitted, once approved.
-2. Schedule UI fix stage 5 in audit order (operability fixes: accessible
-   names, chooser selected-vs-hover, address breaking in chooser rows, dead
-   CSS, domain rows busy state, code/link list styling).
+2. Schedule UI fix stage 6 in audit order (busy/disabled treatment D7 and
+   failure-region type plus measured danger pair), then picker restructure.
 3. Finish the coordinating parent task; `docs/PLAN.md` task 6 remains open.
 4. Have a person accept the built website and extension.
 
