@@ -1264,12 +1264,19 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
       {/**
        * ## The removal region
        *
-       * **Four hooks and no fifth (`design.md` D5):** a `<section>`, an `<h2>`, `<p>`s and
-       * `<button className="control">`. **Every one of those is already selected by a rule that
-       * exists** — `.panel section`, `.panel h2`, `.panel p` and `.control` — so this region adds no
-       * class hook and no stylesheet rule, **and a fifth hook here is a declared failure of this
-       * change** rather than a taste question. **The cost is stated rather than hidden: the region
-       * cannot be made prettier, and it will not be.**
+       * **Five hooks, and the fifth is deliberate (`docs/UI-AUDIT.md` ruling D9(a)).** This region
+       * originally declared *"four hooks and no fifth"* — a `<section>`, an `<h2>`, `<p>`s and
+       * `<button className="control">` — on the reasoning that every one was already selected by an
+       * existing rule, so the region could add no hook of its own. **The UI audit found the cost of
+       * that constraint: the destructive confirm and its cancel were identical adjacent buttons**,
+       * two identical clicks being weak motor friction for an irreversible action. **D9(a) lifts the
+       * no-fifth-hook constraint for this one control**: the confirm alone carries
+       * `.panel__removal-confirm`, painted with the already-registered danger pair (see
+       * `apps/extension/src/styles.css`), and the pair is separated — Keep first in DOM and tab
+       * order, the confirm after it under a token margin. **Keep is unchanged**: a quiet `.control`,
+       * because backing out needs no emphasis. The lift is recorded here rather than left for a
+       * reader to rediscover as a broken rule — the constraint was a decision, and D9(a) is the
+       * decision that supersedes it for the confirm only.
        *
        * **The shape is decided by what has been established, and `unknown` renders nothing at all**
        * (`tasks.md` 2.3) — before the boot read has finished the panel may say neither that something
@@ -1327,6 +1334,14 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
            * That is deliberate: the pair is one decision — *remove, or keep what is here* — and
            * rendering it from one place means a change cannot add a third button to one shape and
            * forget the other.
+           *
+           * **Keep comes first, and the confirm after it (UI audit D9(a)).** The pair used to render
+           * confirm-then-keep as two identical adjacent `.control` buttons, so the first Tab and the
+           * first click both landed on the irreversible action. Now the safe action is first in DOM
+           * and tab order, the confirm carries `.panel__removal-confirm` and its token margin
+           * separates it from Keep — paint and position both say which button removes. Focus is
+           * unchanged by the reorder: the heading still takes focus on the offer press, so neither
+           * button is a stray Enter's reach, and the first Tab now lands on Keep.
            */}
           {(removal.kind === "confirmed" || removal.kind === "working") && (
             <>
@@ -1337,21 +1352,21 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
                 className="control"
                 disabled={removal.kind === "working"}
                 aria-busy={removal.kind === "working"}
-                onClick={() => void removeEverything()}
-                data-testid="panel-removal-confirm"
-              >
-                {removal.kind === "working" ? PANEL_COPY.removing : PANEL_COPY.removalConfirm}
-              </button>
-
-              <button
-                type="button"
-                className="control"
-                disabled={removal.kind === "working"}
-                aria-busy={removal.kind === "working"}
                 onClick={() => setConfirming(false)}
                 data-testid="panel-removal-keep"
               >
                 {PANEL_COPY.removalKeep}
+              </button>
+
+              <button
+                type="button"
+                className="control panel__removal-confirm"
+                disabled={removal.kind === "working"}
+                aria-busy={removal.kind === "working"}
+                onClick={() => void removeEverything()}
+                data-testid="panel-removal-confirm"
+              >
+                {removal.kind === "working" ? PANEL_COPY.removing : PANEL_COPY.removalConfirm}
               </button>
             </>
           )}

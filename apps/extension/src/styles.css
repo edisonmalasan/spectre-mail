@@ -582,6 +582,54 @@ body {
 }
 
 /*
+ * **The destructive confirm, told apart from its cancel (UI audit D9(a)).**
+ *
+ * The removal region's confirm and Keep used to be identical adjacent `.control` buttons, so paint
+ * said nothing about which press was irreversible. Ruling D9(a) lifted the region's no-fifth-hook
+ * constraint for this one control: the confirm alone carries `.panel__removal-confirm`, and Keep
+ * keeps the quiet `.control` form above. The fifth hook is recorded as a lift in `Panel.tsx`'s
+ * removal-region comment, not smuggled in as an unexamined class.
+ *
+ * **The paint is an already-registered pair, not a new one.** `--ink-danger` on `--surface-danger`
+ * is declared in `packages/ui/src/pairs.ts` at the body threshold (measured with that package's own
+ * contrast function: 6.42:1 light, 7.51:1 dark, against a 4.5:1 requirement) — the same pairing the
+ * website's failure notice already paints. The boundary is `--line-strong` on `--surface-danger`,
+ * also registered there at the non-text threshold. No pair is registered by this rule, and no token
+ * is invented: every value below is a declared `var()`.
+ *
+ * **Separation is a token margin, judged from the layout already here.** `.panel section` is a flex
+ * column with a `--space-3` gap, so Keep and the confirm already stand one gap apart; this confirm's
+ * `margin-top: var(--space-4)` adds a declared step on top of that gap, putting a visibly larger
+ * space between the pair than between the warning and Keep. Keep is also first in DOM and tab order
+ * (`Panel.tsx`), so neither paint nor position leaves the destructive press as the first reach.
+ *
+ * **Order and specificity are load-bearing, as they are for the primary above.** This selector ties
+ * with `.control` at (0,1,0), so it sits after `.control` and wins by source order. The hover rule
+ * below ties with `.control:hover:not(:disabled)` at (0,3,0) and sits after it for the same reason:
+ * without it, a hover would empty the danger fill to `--surface-sunken` under a danger label — a
+ * pairing `pairs.ts` does not register. The disabled and busy rules above outrank this one at
+ * (0,2,0) and (0,3,0) whoever orders what, so while a removal is in flight the confirm wears the
+ * declared busy paint (muted ink on the raised surface) exactly as every other busy control does;
+ * the danger paint is the at-rest paint of a confirm that can still be pressed, which is the state
+ * the differentiation has to describe. The press translation needs no selector of its own: the
+ * confirm is a `.control`, so `.control:active` below already moves it. The focus rule below still
+ * wins its ring over this paint, because it declares only the outline.
+ */
+.panel__removal-confirm {
+  margin-top: var(--space-4);
+  color: var(--ink-danger);
+  background: var(--surface-danger);
+  border-color: var(--line-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .panel__removal-confirm:hover:not(:disabled) {
+    color: var(--ink-danger);
+    background: var(--surface-danger);
+  }
+}
+
+/*
  * Press feedback (DESIGN.md "Active" and UI audit D1) — every pressable shape in the popup
  * and the panel moves one pixel while pressed, and nothing scales. The `.control` family is
  * the whole pressable population here: the domain choices, the message row's open control,

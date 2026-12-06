@@ -2849,6 +2849,54 @@ describe("removing what this device keeps", () => {
     expect(records.removals).toBe(0);
   });
 
+  /**
+   * **The confirm is differentiated and separated from Keep (UI audit D9(a)).**
+   *
+   * Read three ways, because each half alone can be satisfied by a panel that lacks the other:
+   * the confirm alone carries the fifth hook, the stylesheet paints that hook with the registered
+   * danger pair and a token separation margin, and Keep precedes the confirm in the DOM — which is
+   * tab order for two enabled buttons with no `tabIndex` between them. The stylesheet half is read
+   * from the shipped file in the chooser case's style above, so deleting the rule fails here by
+   * name rather than leaving an unpainted hook that still passes the class assertion.
+   */
+  it("paints the confirm with the danger pair, separates it, and puts Keep first", async () => {
+    await mount(stubRecords({ held: [MAILBOX] }));
+
+    fireEvent.click(await screen.findByTestId("panel-removal-offer"));
+
+    const keep = screen.getByTestId("panel-removal-keep");
+    const confirm = await screen.findByTestId("panel-removal-confirm");
+
+    expect(confirm.className).toContain("control");
+    expect(confirm.className).toContain("panel__removal-confirm");
+    expect(keep.className).not.toContain("panel__removal-confirm");
+
+    // **Keep before Remove in DOM/tab order**: FOLLOWING means the confirm comes after Keep.
+    expect(keep.compareDocumentPosition(confirm) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+
+    const css = readFileSync(join(process.cwd(), "apps/extension/src/styles.css"), "utf8");
+    const bodyOf = (selector: string): string => {
+      const at = css.indexOf(selector);
+      expect(at, `${selector} is not in the extension stylesheet`).toBeGreaterThanOrEqual(0);
+      const open = css.indexOf("{", at);
+      const close = css.indexOf("}", open);
+      return css.slice(open, close);
+    };
+
+    const rest = bodyOf(".panel__removal-confirm {");
+    expect(rest).toContain("background: var(--surface-danger)");
+    expect(rest).toContain("color: var(--ink-danger)");
+    expect(rest).toContain("border-color: var(--line-strong)");
+    expect(rest).toContain("margin-top: var(--space-4)");
+
+    const hovered = bodyOf(".panel__removal-confirm:hover:not(:disabled)");
+    expect(hovered).toContain("background: var(--surface-danger)");
+    expect(hovered).toContain("color: var(--ink-danger)");
+
+    // **And no removal happened while reading all of that.**
+    expect(screen.queryByText(PANEL_COPY.removalDone)).toBeNull();
+  });
+
   it("a confirmed removal reaches the contract's whole-area operation and no other member", async () => {
     const records = stubRecords({ held: [MAILBOX] });
     const own = await mount(records);

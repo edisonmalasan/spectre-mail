@@ -2270,6 +2270,69 @@ test.describe("the side panel, in a real Chromium", () => {
       expect(regionText).toContain(PANEL_COPY.removalHeading);
     });
 
+    test("the destructive confirm is painted apart from Keep, read as Chromium computes it", async () => {
+      const { panel } = await stageWithTheDeviceRead(true);
+
+      await panel.getByRole("button", { name: PANEL_COPY.removalOffers }).click();
+
+      const confirm = panel.getByRole("button", { name: PANEL_COPY.removalConfirm });
+      const keep = panel.getByRole("button", { name: PANEL_COPY.removalKeep });
+      await expect(confirm).toBeVisible();
+      await expect(keep).toBeVisible();
+
+      /**
+       * **The hook, and its absence on Keep**, read off the elements themselves — a stylesheet rule
+       * for a hook nothing renders would satisfy a rule-only check while differentiating no button
+       * anybody can press (the painted half is read below, as computed style).
+       */
+      await expect(confirm).toHaveClass(/panel__removal-confirm/);
+      await expect(keep).not.toHaveClass(/panel__removal-confirm/);
+
+      /**
+       * **Computed backgrounds, with the tokens as positive controls.** The confirm's fill must be
+       * the declared `--surface-danger` the pair is registered with, and Keep's must be the quiet
+       * control's `--surface-raised` — asserted as equalities against the resolved custom
+       * properties rather than a bare *"they differ"*, which a panel painting two wrong colours
+       * would also satisfy. Hex is converted to the `rgb()` form computed style returns.
+       */
+      const paints = await panel.evaluate(() => {
+        const owner = document;
+        const tokenRgb = (name: string): string => {
+          const hex = owner.defaultView
+            ?.getComputedStyle(owner.documentElement)
+            .getPropertyValue(name)
+            .trim();
+          const match = /^#([\da-f]{6})$/i.exec(hex ?? "");
+          if (match === null) return `unparsed:${hex ?? ""}`;
+          const value = Number.parseInt(match[1] as string, 16);
+          return `rgb(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255})`;
+        };
+        const backgroundOf = (id: string): string =>
+          owner.defaultView?.getComputedStyle(
+            owner.querySelector(`[data-testid="${id}"]`) as Element,
+          ).backgroundColor ?? "";
+        return {
+          confirm: backgroundOf("panel-removal-confirm"),
+          keep: backgroundOf("panel-removal-keep"),
+          danger: tokenRgb("--surface-danger"),
+          raised: tokenRgb("--surface-raised"),
+        };
+      });
+
+      expect(
+        paints.danger,
+        "the --surface-danger token resolves to a colour to compare against",
+      ).not.toContain("unparsed");
+      expect(
+        paints.confirm,
+        `the confirm paints with the danger fill: ${JSON.stringify(paints)}`,
+      ).toBe(paints.danger);
+      expect(paints.keep, `Keep keeps the quiet raised fill: ${JSON.stringify(paints)}`).toBe(
+        paints.raised,
+      );
+      expect(paints.confirm).not.toBe(paints.keep);
+    });
+
     test("keyboard focus lands on the heading, then the outcome sentence, never on the body", async () => {
       const { panel } = await stageWithTheDeviceRead(true);
 
@@ -2277,9 +2340,12 @@ test.describe("the side panel, in a real Chromium", () => {
       await offer.focus();
       await panel.keyboard.press("Enter");
 
-      // **The offer unmounted.** Focus is on the region heading, and the next Tab is the
-      // destructive confirm — a deliberate press away, not a stray Enter's reach.
+      // **The offer unmounted.** Focus is on the region heading. The first Tab is now Keep and
+      // the second the destructive confirm (D9(a)'s separation) — the safe press is the first
+      // reach and the irreversible one a deliberate press beyond it, not a stray Enter's reach.
       await expect(panel.locator("#panel-removal-heading")).toBeFocused();
+      await panel.keyboard.press("Tab");
+      await expect(panel.getByRole("button", { name: PANEL_COPY.removalKeep })).toBeFocused();
       await panel.keyboard.press("Tab");
       await expect(panel.getByRole("button", { name: PANEL_COPY.removalConfirm })).toBeFocused();
 
