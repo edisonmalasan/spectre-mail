@@ -17,6 +17,7 @@ Context: The brief specified one model for every role, including the auditor, wi
 Decision: All roles use provider `opencode`, model `opencode/hy4-flash-free`, variant `high`; every delegated or child task passes those values explicitly and does not inherit global routing.
 Consequences: The kit's global `MODELS.md`, `PREFS.md` and `routing.json` are untouched; already-running threads may keep old habits until told.
 What would change it: A user request for different routing for this project.
+Superseded 2026-12-06: the user asked for different routing; see the Tinsel Alpha entry below.
 
 ## 2026-11-30 Provider terms are not an authority
 
@@ -25,3 +26,19 @@ Context: No Mail.tm terms document was located at any route tried (`https://mail
 Decision: The no-proxy rule is a product policy, independent of what any provider's terms permit, and the project does not rely on them for an architectural decision. A 404 on a guessed path is evidence only about that path.
 Consequences: No provider decision cites terms, and an unmeasured obligation is never written as a measured absence.
 What would change it: A located terms document with an explicit clause, recorded with its URL and date in `docs/PROVIDERS.md`.
+
+## 2026-12-06 Model routing changed to Tinsel Alpha
+
+Kind: Locked by user
+Context: The user ran setup and asked for Tinsel Alpha for all roles, globally and in this project.
+Decision: Every role — advisor, lead, implementation, bulk, researcher, auditor, verifier, designer and image — uses provider `opencode`, model `opencode/tinsel-alpha-free`, variant `max`, passed explicitly on every delegated or child task. The kit's global `local/MODELS.md` and `local/routing.json` were rewritten to the same routing (one account, preset A, no pool and no fallback row) and the installer re-run; both kit validators pass.
+Consequences: The project override and the global routing now agree. Already-running threads keep old habits until told. This supersedes the 2026-11-30 Model routing entry above.
+What would change it: Another user request for different routing, via setup.
+
+## 2026-12-06 Interface skills from emilkowalski/skills
+
+Kind: Locked by user
+Context: The user asked to remove `design-taste-frontend`, `industrial-brutalist-ui`, `minimalist-ui` and `full-output-enforcement`, then install every skill shown in the "Building the interface" screenshot from `emilkowalski/skills` with the skills CLI.
+Decision: The four taste skills were removed from the project's `.agents/skills` with `npx skills remove`, and exactly six skills were installed at project scope: `emil-design-eng` (Design Engineering), `animate`, `choreograph`, `apple-design`, `gestures` and `mobile-native`. The other fifteen skills in that repository were not installed.
+Consequences: The taste-skill set is no longer available in this project; `emil-design-eng` is the main design-engineering skill. At install time the CLI reported Snyk medium-risk warnings for `animate` and `emil-design-eng` and low risk for the rest.
+What would change it: A user request to add other skills from that repository or restore a removed one.
