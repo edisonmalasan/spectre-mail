@@ -107,6 +107,16 @@ export const POPUP_COPY = {
   messages: "Messages",
   /** Opening one listed message. */
   openMessage: "Read",
+  /**
+   * The accessible name of one listed message's open control, and a template rather than a
+   * function for the same reason {@link POPUP_COPY.fillCode} is.
+   *
+   * **The visible label stays the short {@link POPUP_COPY.openMessage}**; this sentence is
+   * carried by `aria-label` alone, so a list of rows heard one after another can be told apart
+   * by the sender and subject each row already shows. Both values are provider-reported text
+   * substituted verbatim, and the empty-subject fallback is the row's own {@link POPUP_COPY.noSubject}.
+   */
+  openMessageFor: "Read {subject} from {sender}",
   /** While a message is being opened. */
   reading: "Reading",
   /** A message that would not open. */
@@ -175,7 +185,12 @@ export const POPUP_COPY = {
  * including a new template added next month. Declaring the list means a *second* token fails,
  * which is the only direction in which this can fail.
  */
-export const POPUP_COPY_TEMPLATES: readonly string[] = ["reaching", "domainOption", "fillCode"];
+export const POPUP_COPY_TEMPLATES: readonly string[] = [
+  "reaching",
+  "domainOption",
+  "openMessageFor",
+  "fillCode",
+];
 
 /** Every entry name, for a caller that resolves names rather than holding them. */
 export const POPUP_COPY_KEYS = Object.keys(POPUP_COPY);

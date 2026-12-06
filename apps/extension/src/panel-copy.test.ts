@@ -412,6 +412,24 @@ function forbiddenPhrasingsReport(entries: readonly ChooserText[], pattern: RegE
   });
 }
 
+describe("the panel's link names", () => {
+  it("names a link by its host, and two hosts differently", () => {
+    // **The accessible name is a function because the name has to change with the link** —
+    // a plain "Open this link" announces every verification link identically. Each host
+    // resolves into its own sentence, with nothing of the template left showing.
+    expect(PANEL_COPY.openLinkFor("verify.example.test")).toBe(
+      "Open verification link at verify.example.test",
+    );
+    expect(PANEL_COPY.openLinkFor("other.example.test")).toBe(
+      "Open verification link at other.example.test",
+    );
+    expect(PANEL_COPY.openLinkFor("verify.example.test")).not.toBe(
+      PANEL_COPY.openLinkFor("other.example.test"),
+    );
+    expect(PANEL_COPY.openLinkFor("verify.example.test")).not.toContain("{");
+  });
+});
+
 describe("the panel's verdict wording", () => {
   it("declares one entry for every verdict kind, and no entry that is not one", () => {
     // **The positive control**, and without it a record emptied to `{}` would satisfy both directions

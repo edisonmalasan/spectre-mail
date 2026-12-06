@@ -258,6 +258,71 @@ describe("the popup", () => {
     await waitFor(() => expect(session.open).toHaveBeenCalledWith(first));
   });
 
+  /**
+   * **The domain list closes when a create starts, and its rows are disabled in flight.**
+   *
+   * The create branch was the one path that left the list open: pressing the primary
+   * control kept every row operable for the whole flight, and a row press started a
+   * second create over the first. So a create now closes the list the way Change already
+   * did, and a list reopened during the flight — the toggle is not disabled, matching the
+   * Change branch — shows rows that cannot act.
+   */
+  it("closes the domain list when a create starts and disables its rows while creating", async () => {
+    const first: Domain = {
+      id: "d1",
+      name: "example.test",
+      provider: "mailtm",
+      active: true,
+      expiresAt: null,
+      provenance: UNREPORTED_DOMAIN_PROVENANCE,
+    };
+    const second: Domain = { ...first, id: "d2", name: "second.test" };
+    const session = stubSession({ kind: "idle", opened: null } as unknown as SessionState);
+    (session.providers as unknown as {
+      id: string;
+      listDomains: () => Promise<Domain[]>;
+    }) = [{ id: "mailtm", listDomains: async () => [first, second] }] as never;
+    const outstanding = gate<SessionState>();
+    vi.mocked(session.open).mockImplementation(() => {
+      session.publish({ kind: "creating" } as unknown as SessionState);
+      return outstanding.promise;
+    });
+
+    render(
+      <Popup
+        session={session}
+        storage={storageReading(null)}
+        primaryProviderName="Mail.tm"
+        providerNames={PROVIDER_NAMES}
+        requestBackgroundAlarm={armingAlarm()}
+      />,
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Choose a domain" }));
+    const open = await screen.findByRole("group", { name: POPUP_COPY.chooseDomain });
+    expect(
+      within(open)
+        .getAllByRole("button")
+        .map((row) => (row as HTMLButtonElement).disabled),
+    ).toEqual([false, false, false]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Create an address" }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole("group", { name: POPUP_COPY.chooseDomain })).toBeNull(),
+    );
+    expect(session.open).toHaveBeenCalledTimes(1);
+
+    // **Reopened during the flight, the rows are disabled** — every one, Automatic included.
+    fireEvent.click(screen.getByRole("button", { name: "Choose a domain" }));
+    const reopened = await screen.findByRole("group", { name: POPUP_COPY.chooseDomain });
+    expect(
+      within(reopened)
+        .getAllByRole("button")
+        .map((row) => (row as HTMLButtonElement).disabled),
+    ).toEqual([true, true, true]);
+  });
+
   it("lands focus on the address heading when a chosen domain creates the mailbox", async () => {
     const first: Domain = {
       id: "d1",
@@ -736,6 +801,46 @@ describe("the popup's Change path", () => {
     expect(session.replace).toHaveBeenCalledTimes(1);
   });
 
+  /**
+   * **The Change branch's rows are disabled while a replacement is in flight.**
+   *
+   * `change` already closed the list when it started, but the toggle stayed enabled (its
+   * label becomes `POPUP_COPY.changing`), so the list could be reopened over an outstanding
+   * replacement with every row still operable. The coalescing guard refused the second
+   * request; the rows now say so themselves.
+   */
+  it("disables the domain rows while a replacement is in flight", async () => {
+    const outstanding = gate<SessionState>();
+    const session = stubSession(readyState(MAILBOX, { kind: "none" }));
+    twoDomains(session);
+    vi.mocked(session.replace).mockImplementation(() => outstanding.promise);
+
+    render(
+      <Popup
+        session={session}
+        storage={storageReading(MAILBOX)}
+        primaryProviderName="Mail.tm"
+        providerNames={PROVIDER_NAMES}
+        requestBackgroundAlarm={armingAlarm()}
+      />,
+    );
+
+    const group = await openChangeList();
+    fireEvent.click(within(group).getByRole("button", { name: POPUP_COPY.automatic }));
+    await waitFor(() => expect(session.replace).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(screen.queryByRole("group", { name: POPUP_COPY.change })).toBeNull(),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: POPUP_COPY.changing }));
+    const reopened = await screen.findByRole("group", { name: POPUP_COPY.change });
+    expect(
+      within(reopened)
+        .getAllByRole("button")
+        .map((row) => (row as HTMLButtonElement).disabled),
+    ).toEqual([true, true, true]);
+  });
+
   it("discards an older answer instead of replacing the newer mailbox", async () => {
     const old = gate<SessionState>();
     const session = stubSession({ kind: "idle", opened: null } as unknown as SessionState);
@@ -999,8 +1104,67 @@ describe("the popup's delivery controls", () => {
     // rather than opening the message on a click anywhere: a row that filled on any click would
     // spend a provider request on a mis-click.
     expect(screen.getByText("Example")).toBeDefined();
-    expect(screen.getByRole("button", { name: "Read" })).toBeDefined();
+    // **Named by its sender and subject, not by the bare visible label.** The control's
+    // accessible name is the long form; a query for exactly "Read" would now find nothing,
+    // which is the point of the change this case is updated for.
+    expect(
+      screen.getByRole("button", { name: "Read Your sign-in code from Example" }),
+    ).toBeDefined();
     expect(row).toBeDefined();
+  });
+
+  /**
+   * **Every row's open control carries its own name, and the label on screen does not change.**
+   *
+   * Two rows both labelled "Read" are two controls a keyboard user cannot tell apart — the
+   * sender and subject beside each are separate nodes, no part of either name. The accessible
+   * name now carries both, resolved through `POPUP_COPY.openMessageFor`, while the visible
+   * text stays the short label both rows already showed.
+   */
+  it("names each row's open control by its sender and subject, and differs per row", async () => {
+    const second = {
+      ...LISTED,
+      id: "m2",
+      fromName: undefined,
+      from: "someone@long-domain.example.test",
+      subject: "Second subject",
+    };
+    renderWithOpened({ kind: "none" }, [LISTED, second]);
+
+    const controls = await screen.findAllByRole("button", { name: /^Read / });
+    expect(controls.map((control) => control.getAttribute("aria-label"))).toEqual([
+      "Read Your sign-in code from Example",
+      "Read Second subject from someone@long-domain.example.test",
+    ]);
+    // **And each is reachable by that name**, which is what a screen-reader user acts on.
+    expect(
+      screen.getByRole("button", {
+        name: "Read Second subject from someone@long-domain.example.test",
+      }),
+    ).toBeDefined();
+    // **The visible labels are unchanged**, both still the short word.
+    expect(controls.map((control) => control.textContent)).toEqual(["Read", "Read"]);
+  });
+
+  /**
+   * **A sender that is an address breaks after its `@`, and nowhere in its text.**
+   *
+   * The row's sender field already allowed a break anywhere; the `<wbr>` puts the
+   * opportunity after the `@`, where a reader can still take the address correctly. The
+   * `textContent` is the address with nothing inserted — the zero-width-space form of this
+   * treatment would be copied into a form and rejected there.
+   */
+  it("puts a break opportunity after the @ in a sender address, without changing its text", async () => {
+    const sender = "someone@a-very-long-domain.example.test";
+    renderWithOpened({ kind: "none" }, [{ ...LISTED, fromName: undefined, from: sender }]);
+
+    const row = (await screen.findByText("Your sign-in code")).closest("li");
+    if (row === null) throw new Error("the listed subject rendered outside any row");
+
+    const from = row.querySelector(".message__from");
+    expect(from?.querySelector("wbr")).not.toBeNull();
+    expect(from?.textContent).toBe(sender);
+    expect(from?.textContent).not.toContain("\u200b");
   });
 
   /**
@@ -1292,6 +1456,14 @@ describe("the popup's delivery controls", () => {
         .compareDocumentPosition(screen.getByTestId("code-list")) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).not.toBe(0);
+
+    // **And the code list carries its reset hooks**, not a bare `<ul>` of bare `<li>`s:
+    // the stylesheet's `.code-list` / `.code-list__item` rules are what remove the UA
+    // bullets and spacing, and a list that lost them would render unstyled while every
+    // assertion above still passed.
+    const codeList = screen.getByTestId("code-list");
+    expect(codeList.classList.contains("code-list")).toBe(true);
+    expect(codeList.querySelector("li")?.classList.contains("code-list__item")).toBe(true);
   });
 
   it("says it looked and found no code, when the message carries none", async () => {
@@ -1365,7 +1537,7 @@ describe("the popup's delivery controls", () => {
       session.publish(readyWith(listed, { kind: "none" }));
     });
 
-    const rows = await screen.findAllByRole("button", { name: "Read" });
+    const rows = await screen.findAllByRole("button", { name: /^Read / });
     const opener = rows[1];
     if (opener === undefined) throw new Error("the second row did not render");
     opener.focus();
@@ -1392,7 +1564,9 @@ describe("the popup's delivery controls", () => {
       session.publish(readyWith([], { kind: "none" }));
     });
 
-    const opener = await screen.findByRole("button", { name: "Read" });
+    const opener = await screen.findByRole("button", {
+      name: "Read Your sign-in code from Example",
+    });
     opener.focus();
     fireEvent.click(opener);
     await screen.findByTestId("message-opened");

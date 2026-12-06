@@ -38,6 +38,7 @@ import type { MessageSummary, VerificationLink } from "@spectre-mail/core";
 import { verdictFor } from "@spectre-mail/mailbox";
 import type { InboxState, MessageVerdict, OpenedMessageState } from "@spectre-mail/mailbox";
 
+import { AddressText } from "./address-text";
 import type { FillCodeAnswer } from "./protocol";
 import { POPUP_COPY } from "./popup-copy";
 
@@ -89,6 +90,15 @@ export interface LinkCopyLabels {
   readonly none: string;
   /** The control that opens a link. */
   readonly open: string;
+  /**
+   * The accessible name of *this* link's open control, as a function of its hostname.
+   *
+   * **A function for the same reason {@link LinkCopyLabels.copyOf} is,** and the visible label
+   * stays {@link LinkCopyLabels.open} regardless: the host node rendered beside the control is
+   * not part of its name, so without this every link is announced identically. Absent renders
+   * the visible label as the name, which is the popup's position (it asks for no link list).
+   */
+  readonly openFor?: (hostname: string) => string;
   /**
    * What *this* link's clipboard control says right now.
    *
@@ -205,6 +215,17 @@ export function MessageList({
          */
         const verdict = verdictFor(state.listing.verdicts, message.id);
         const marking = verdictWording?.[verdict.kind] ?? "";
+        const sender = describeSender(message);
+        const subjectText = message.subject === "" ? COPY.noSubject : message.subject;
+        /**
+         * **The open control's accessible name, and the visible label stays `Read`.**
+         * Every row's control otherwise announces identically, and the sender and subject
+         * beside it are separate nodes no part of its name. The function replacers keep a
+         * `$` in provider-reported text from being read as a substitution pattern.
+         */
+        const openName = COPY.openMessageFor
+          .replace("{subject}", () => subjectText)
+          .replace("{sender}", () => sender);
 
         return (
           /**
@@ -219,7 +240,15 @@ export function MessageList({
            * reads in a different order from the one it draws is a row with two structures.
            */
           <li key={message.id} className="message-row">
-            <span className="message__from">{describeSender(message)}</span>
+            {/**
+             * **`AddressText`, so a sender that is an address breaks after its `@`.**
+             * `.message__from` already carries `overflow-wrap: anywhere`, and a `<wbr>`
+             * changes nothing unless the line must break — so this fits the row's existing
+             * layout with no stylesheet change, and a display name with no `@` renders whole.
+             */}
+            <span className="message__from">
+              <AddressText address={sender} />
+            </span>
 
             {/**
              * **The arrival instant, in the field beside the sender.**
@@ -246,9 +275,7 @@ export function MessageList({
              * subject is an empty box collapses to the gap between two other fields - which reads as
              * a rendering fault rather than as a message with no subject.
              */}
-            <span className="message__subject">
-              {message.subject === "" ? COPY.noSubject : message.subject}
-            </span>
+            <span className="message__subject">{subjectText}</span>
 
             {/**
              * **A `<p>` that now carries a class, and the class is the grid's.**
@@ -268,6 +295,7 @@ export function MessageList({
             <button
               type="button"
               className="control"
+              aria-label={openName}
               data-message-id={message.id}
               onClick={() => {
                 onOpen(message.id);
@@ -368,7 +396,7 @@ export function OpenedMessageView({
            */}
           <div className="message__opened" data-testid="message-opened">
             <p className="message__from" data-testid="message-from">
-              {describeSender(opened.message)}
+              <AddressText address={describeSender(opened.message)} />
             </p>
 
             <p className="message__subject" data-testid="message-subject">
@@ -450,9 +478,9 @@ export function Codes({
   return (
     <>
       <h3>{COPY.codes}</h3>
-      <ul aria-label={COPY.codes} data-testid="code-list">
+      <ul className="code-list" aria-label={COPY.codes} data-testid="code-list">
         {codes.map((code) => (
-          <li key={code.value}>
+          <li key={code.value} className="code-list__item">
             <code>{code.value}</code>
             <button
               type="button"
@@ -516,15 +544,24 @@ export function Links({
   return (
     <>
       <h3>{labels.heading}</h3>
-      <ul aria-label={labels.heading} data-testid="link-list">
+      <ul className="link-list" aria-label={labels.heading} data-testid="link-list">
         {links.map((link) => (
-          <li key={link.url}>
-            {/* **The host is a separate node beside the control**, not part of its text: the
-                requirement is that the destination's host is legible next to the thing that opens
-                it, and a control whose own accessible name had the host baked into it would be a
-                control whose name changes with every link. */}
+          <li key={link.url} className="link-list__item">
+            {/* **The host is a separate node beside the control** as well as part of its
+                accessible name: the requirement is that the destination's host is legible next
+                to the thing that opens it, and a person tabbing through links hears names
+                rather than neighbouring nodes — so `openFor` puts the host in the name while
+                the visible label stays the short `labels.open`. */}
             <span className="message__link-host">{link.hostname}</span>
-            <a className="control" href={link.url} target="_blank" rel="noopener noreferrer">
+            <a
+              className="control"
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              {...(labels.openFor === undefined
+                ? {}
+                : { "aria-label": labels.openFor(link.hostname) })}
+            >
               {labels.open}
             </a>
             {onCopy !== undefined && (

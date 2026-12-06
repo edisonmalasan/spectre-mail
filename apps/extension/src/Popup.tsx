@@ -324,15 +324,23 @@ export function Popup({
    * shared catalog. The extension's host permissions reach Mail.tm, so this list is
    * real; an empty list (e.g. Guerrilla only) leaves automatic creation as the choice.
    *
-   * **Declared before the callbacks that read them.** `change` closes over `setShowDomains`
-   * to dismiss the domain list; a declaration below that callback is a use-before-declaration
-   * that the compiler tolerates and `react-hooks/immutability` reports.
+   * **Declared before the callbacks that read them.** `create` and `change` close over
+   * `setShowDomains` to dismiss the domain list when an operation starts; a declaration
+   * below those callbacks is a use-before-declaration that the compiler tolerates and
+   * `react-hooks/immutability` reports.
    */
   const [domains, setDomains] = useState<readonly Domain[]>([]);
   const [showDomains, setShowDomains] = useState(false);
 
   const create = useCallback(
     (domain?: Domain) => {
+      // **The list closes when a create starts, as `change` below already does.** The
+      // create branch was the one path that left it open: pressing the primary control
+      // while it stood open kept its rows operable for the whole flight, and a row press
+      // then started a second create over the first. Closing here makes both entries
+      // (primary and row) behave the one way; the toggle stays enabled, so reopening the
+      // list during the flight shows its rows disabled instead (see `DomainChoices`).
+      setShowDomains(false);
       // **Every run takes a token, and only the newest answer may write.** The session
       // publishes its outcome before this promise settles, so a handler that applied every
       // answer would let a slow create overwrite a mailbox a later run already delivered.
@@ -554,6 +562,7 @@ export function Popup({
                 <DomainChoices
                   domains={domains}
                   label={COPY.chooseDomain}
+                  disabled={state.kind === "creating"}
                   onChoose={(domain) => {
                     setShowDomains(false);
                     domainToggleRef.current?.focus();
@@ -622,6 +631,7 @@ export function Popup({
               <DomainChoices
                 domains={domains}
                 label={COPY.change}
+                disabled={changing}
                 onChoose={(domain) => {
                   change(domain);
                   domainToggleRef.current?.focus();
@@ -724,15 +734,27 @@ export function Popup({
 function DomainChoices({
   domains,
   label,
+  disabled,
   onChoose,
 }: {
   readonly domains: readonly Domain[];
   readonly label: string;
+  /**
+   * Whether a create or a replacement is already in flight.
+   *
+   * **A real `disabled`, as the primary create control and the delivery controls already
+   * use** — not `aria-disabled`, which would leave a row pressable and rely on every
+   * caller remembering to refuse it. Both call sites start their operation by closing
+   * this list, so a row shown during a flight is one somebody reopened deliberately;
+   * disabled is what it then has to say. The toggle that opens the list is deliberately
+   * not disabled: the Change branch's toggle already stays enabled while `changing`.
+   */
+  readonly disabled?: boolean;
   readonly onChoose: (domain?: Domain) => void;
 }) {
   return (
     <div className="popup__domains" role="group" aria-label={label}>
-      <button type="button" className="control" onClick={() => onChoose()}>
+      <button type="button" className="control" disabled={disabled} onClick={() => onChoose()}>
         {COPY.automatic}
       </button>
       {domains.length > 1 &&
@@ -741,6 +763,7 @@ function DomainChoices({
             key={`${domain.provider}:${domain.id}`}
             type="button"
             className="control"
+            disabled={disabled}
             onClick={() => onChoose(domain)}
           >
             {COPY.domainOption.replace("{domain}", domain.name)}

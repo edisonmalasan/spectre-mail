@@ -1109,29 +1109,52 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
             data-testid="panel-held"
             onKeyDown={handleHeldGroupKeyDown}
           >
-            {held.map((each, index) => (
+            {held.map((each, index) => {
               /**
-               * **One target per entry, `aria-checked` on it, and a visible difference besides
-               * (D6).** `aria-checked` alone reads as correct to assistive technology and as *which
-               * one?* to a person, which is why the class carries a `[aria-checked="true"]` rule as
-               * well and why `showingMailbox` says it in words underneath.
+               * **The entry's sentence, with its address rendered through `AddressText`.**
                *
-               * **The newest-first order is `loadMailboxes`' contract and is not re-sorted here** —
-               * a chooser ordering by recency of use would be a second order for one list, and this
-               * is the order the background wake lists too.
+               * The sentence is still `PANEL_COPY.chooseMailbox(address)` — read here, split
+               * around the address it was given, and rejoined with the address carrying its
+               * `<wbr>` after the `@`. So the entry's text is the sentence unchanged (a `<wbr>`
+               * is no character in the text), while a long address can break after its `@`
+               * rather than mid-domain under `.panel__held-choice`'s `overflow-wrap: anywhere`.
+               * An address the sentence somehow did not carry renders the sentence whole.
                */
-              <button
-                key={each.id}
-                type="button"
-                role="radio"
-                tabIndex={index === heldTabbableIndex ? 0 : -1}
-                aria-checked={resolution !== null && resolution.mailboxId === each.id}
-                className="control panel__held-choice"
-                onClick={() => choose(each.id)}
-              >
-                {PANEL_COPY.chooseMailbox(each.address)}
-              </button>
-            ))}
+              const sentence = PANEL_COPY.chooseMailbox(each.address);
+              const at = sentence.indexOf(each.address);
+
+              return (
+                /**
+                 * **One target per entry, `aria-checked` on it, and a visible difference besides
+                 * (D6).** `aria-checked` alone reads as correct to assistive technology and as *which
+                 * one?* to a person, which is why the class carries a `[aria-checked="true"]` rule as
+                 * well and why `showingMailbox` says it in words underneath.
+                 *
+                 * **The newest-first order is `loadMailboxes`' contract and is not re-sorted here** —
+                 * a chooser ordering by recency of use would be a second order for one list, and this
+                 * is the order the background wake lists too.
+                 */
+                <button
+                  key={each.id}
+                  type="button"
+                  role="radio"
+                  tabIndex={index === heldTabbableIndex ? 0 : -1}
+                  aria-checked={resolution !== null && resolution.mailboxId === each.id}
+                  className="control panel__held-choice"
+                  onClick={() => choose(each.id)}
+                >
+                  {at < 0 ? (
+                    sentence
+                  ) : (
+                    <>
+                      {sentence.slice(0, at)}
+                      <AddressText address={each.address} />
+                      {sentence.slice(at + each.address.length)}
+                    </>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
           {/**
@@ -1427,6 +1450,7 @@ function PANEL_LINKS(copies: ReadonlyMap<string, CopyOutcome>): LinkCopyLabels {
     heading: PANEL_COPY.linksHeading,
     none: PANEL_COPY.noLinks,
     open: PANEL_COPY.openLink,
+    openFor: (hostname) => PANEL_COPY.openLinkFor(hostname),
     copyOf: (url) => labelFor(`link:${url}`, copies, PANEL_COPY.copyLink),
     busyOf: (url) => copies.get(`link:${url}`) === "working",
   };

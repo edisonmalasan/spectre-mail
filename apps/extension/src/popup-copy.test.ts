@@ -101,6 +101,16 @@ describe("the popup copy", () => {
     // renamed on screen and no JSX edit can quietly keep the old spelling.
     expect(POPUP_COPY.domainOption.replace("{domain}", "example.test")).toBe("@example.test");
     expect(POPUP_COPY.domainOption.replace("{domain}", "example.test")).not.toContain("{");
+
+    // **The fourth template is a row's accessible name, and both of its tokens resolve.**
+    // It is the name a screen reader acts on, so a token left unsubstituted would be
+    // announced verbatim — and a template that dropped `{sender}` would still resolve to
+    // a non-empty string while naming nothing about who sent the message.
+    const opened = POPUP_COPY.openMessageFor
+      .replace("{subject}", "Your sign-in code")
+      .replace("{sender}", "Example");
+    expect(opened).toBe("Read Your sign-in code from Example");
+    expect(opened).not.toContain("{");
   });
 
   it("names no empty string, because a depiction cannot show one", () => {

@@ -418,12 +418,23 @@ export const PANEL_COPY = {
   /** The control that opens a link, in a new tab. */
   openLink: "Open this link",
   /**
+   * The accessible name of one link's open control, **a function of the destination's host**.
+   *
+   * **The visible label stays the short {@link PANEL_COPY.openLink}**; this sentence is carried
+   * by `aria-label` alone. A person tabbing through links hears each control's name without the
+   * host node beside it, which is a separate node and no part of the control's name — so the
+   * host is put in the name as well as beside the control, and two links to different hosts can
+   * be told apart without opening either.
+   */
+  openLinkFor: (hostname: string): string => `Open verification link at ${hostname}`,
+  /**
    * The control that puts a link on the clipboard.
    *
-   * **A plain string and not a template**, because the value it names is the destination's *host* —
-   * which `Links` renders as its own node beside this control. **Putting the host inside this
-   * control's accessible name would make the name change with every link**, and the requirement is
-   * that the host is legible *beside* the thing that opens it.
+   * **A plain string and not a template**, because this control's name has to report *this*
+   * clipboard write (copied, refused) rather than name a destination — the per-link state
+   * {@link PANEL_COPY.copiedValue} replaces this string wholesale. The host belongs in the
+   * *open* control's accessible name ({@link PANEL_COPY.openLinkFor}), and remains legible
+   * beside both controls as its own node.
    */
   copyLink: "Copy this link",
 
