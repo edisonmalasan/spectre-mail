@@ -12,15 +12,15 @@ Project state lives in `docs/STATE.md`; behaviour in `docs/SPEC.md`.
 ## Model routing (project override)
 
 For this project only, **every role** uses the same model: provider `opencode`,
-model `opencode/hy4-flash-free`, variant `high`. This overrides Agent-kit's global
-routing for all roles — advisor, lead, implementation, bulk, researcher, auditor
-and verifier — including the auditor. It does not modify the kit's `MODELS.md`,
+model `opencode/tinsel-alpha-free`, variant `max`. This overrides Agent-kit's global
+routing for all roles - advisor, lead, implementation, bulk, researcher, auditor
+and verifier - including the auditor. It does not modify the kit's `MODELS.md`,
 `PREFS.md` or `routing.json`, and the managed block in `~/.claude/CLAUDE.md` is
 left untouched.
 
-**Delegation:** pass the assignment explicitly on every delegated or child task —
+**Delegation:** pass the assignment explicitly on every delegated or child task -
 provider `opencode` / `providerInstanceId: "opencode"`, model
-`opencode/hy4-flash-free`, option `variant: "high"`. Do not inherit global routing
+`opencode/tinsel-alpha-free`, option `variant: "max"`. Do not inherit global routing
 or rely on a default, because a default can silently select a different tier.
 
 ## Playbooks
