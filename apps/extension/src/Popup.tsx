@@ -263,6 +263,63 @@ export function Popup({
   const opened = "opened" in state ? state.opened : null;
 
   /**
+   * Focus receivers and trackers for the transitions that unmount the focused control.
+   *
+   * **Refs, not state**, because a focus move is an effect of a render already committed and
+   * nothing re-renders for it. `previousOpenedKindRef` starts `null` so the effect below
+   * records the kind it first sees instead of stealing focus for a message that was already
+   * open when this popup mounted.
+   */
+  const domainToggleRef = useRef<HTMLButtonElement | null>(null);
+  const addressHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const inboxHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const messageHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const openerIdRef = useRef<string | null>(null);
+  const closeInitiatedRef = useRef(false);
+  const previousOpenedKindRef = useRef<string | null>(null);
+  const mailboxArrivalFocusRef = useRef(false);
+
+  const openedKind = opened?.kind ?? "none";
+
+  useEffect(() => {
+    const previous = previousOpenedKindRef.current;
+    previousOpenedKindRef.current = openedKind;
+    if (previous === null) return;
+
+    if (previous === "none" && openedKind !== "none") {
+      // **The section heading, not the Close control.** It is the one element present in
+      // every opened kind (`opening` and `openFailed` have no message heading of their
+      // own), it announces the region, and Tab from it walks the message's controls in DOM
+      // order. Close is rendered last, so focusing it would skip the codes and links.
+      messageHeadingRef.current?.focus();
+      return;
+    }
+
+    if (previous !== "none" && openedKind === "none" && closeInitiatedRef.current) {
+      closeInitiatedRef.current = false;
+      const openerId = openerIdRef.current;
+      const opener =
+        openerId === null
+          ? undefined
+          : [...document.querySelectorAll<HTMLElement>("[data-message-id]")].find(
+              (candidate) => candidate.dataset.messageId === openerId,
+            );
+      // **The inbox heading is the named fallback** for a refresh that removed the opener
+      // row while its message was open: it survives every listing shape and names the
+      // section the person is back in.
+      (opener ?? inboxHeadingRef.current)?.focus();
+    }
+  }, [openedKind]);
+
+  useEffect(() => {
+    if (mailbox === null || !mailboxArrivalFocusRef.current) return;
+    mailboxArrivalFocusRef.current = false;
+    if (document.activeElement === document.body) {
+      addressHeadingRef.current?.focus();
+    }
+  }, [mailbox]);
+
+  /**
    * Domains come only from a provider's own listDomains() answer, loaded through the
    * shared catalog. The extension's host permissions reach Mail.tm, so this list is
    * real; an empty list (e.g. Guerrilla only) leaves automatic creation as the choice.
@@ -280,10 +337,14 @@ export function Popup({
       // publishes its outcome before this promise settles, so a handler that applied every
       // answer would let a slow create overwrite a mailbox a later run already delivered.
       const token = ++generation.current;
+      mailboxArrivalFocusRef.current = true;
       void session.open(domain).then((next) => {
         if (token !== generation.current) return;
         setState(next);
-        if (!holdsMailbox(next)) return;
+        if (!holdsMailbox(next)) {
+          mailboxArrivalFocusRef.current = false;
+          return;
+        }
         // **Persisted only after the provider confirms it.** `docs/PROVIDERS.md` records
         // an unrecognised Guerrilla session answering `HTTP 200` with an empty inbox, so
         // "nothing has arrived" and "this address is gone" are the same response — a
@@ -429,6 +490,19 @@ export function Popup({
     );
   }, []);
 
+  const openMessage = useCallback(
+    (id: string) => {
+      openerIdRef.current = id;
+      void session.openMessage(id);
+    },
+    [session],
+  );
+
+  const closeMessage = useCallback(() => {
+    closeInitiatedRef.current = true;
+    session.closeMessage();
+  }, [session]);
+
   if (!boot.done) {
     return (
       <main className="popup" aria-busy="true">
@@ -469,6 +543,7 @@ export function Popup({
             <>
               <button
                 type="button"
+                ref={domainToggleRef}
                 className="control"
                 onClick={() => setShowDomains((open) => !open)}
                 aria-expanded={showDomains}
@@ -479,7 +554,11 @@ export function Popup({
                 <DomainChoices
                   domains={domains}
                   label={COPY.chooseDomain}
-                  onChoose={(domain) => void create(domain)}
+                  onChoose={(domain) => {
+                    setShowDomains(false);
+                    domainToggleRef.current?.focus();
+                    create(domain);
+                  }}
                 />
               )}
             </>
@@ -496,7 +575,9 @@ export function Popup({
              * itself, which is the requirement rather than a defensive default: a stored mailbox
              * outlives the build that recorded it.
              */}
-            <h2 id="address-heading">{providerDisplayName(providerNames, mailbox.provider)}</h2>
+            <h2 id="address-heading" ref={addressHeadingRef} tabIndex={-1}>
+              {providerDisplayName(providerNames, mailbox.provider)}
+            </h2>
             {/**
              * **`AddressText`, so the address breaks after its `@` and nowhere else.** At
              * `--type-2xl` a 32-character Guerrilla address is wider than this surface's 304 px
@@ -519,6 +600,7 @@ export function Popup({
                */}
               <button
                 type="button"
+                ref={domainToggleRef}
                 className="control"
                 onClick={() => setShowDomains((open) => !open)}
                 aria-expanded={showDomains}
@@ -540,7 +622,10 @@ export function Popup({
               <DomainChoices
                 domains={domains}
                 label={COPY.change}
-                onChoose={(domain) => change(domain)}
+                onChoose={(domain) => {
+                  change(domain);
+                  domainToggleRef.current?.focus();
+                }}
               />
             )}
           </section>
@@ -564,7 +649,9 @@ export function Popup({
           </section>
 
           <section aria-labelledby="inbox-heading">
-            <h2 id="inbox-heading">{COPY.inbox}</h2>
+            <h2 id="inbox-heading" ref={inboxHeadingRef} tabIndex={-1}>
+              {COPY.inbox}
+            </h2>
             <InboxCount
               state={state.kind === "ready" ? state.inbox : { kind: "notStarted" }}
               expired={state.kind === "expired"}
@@ -580,17 +667,19 @@ export function Popup({
             {mailbox !== null && (
               <MessageList
                 state={state.kind === "ready" ? state.inbox : { kind: "notStarted" }}
-                onOpen={(id) => void session.openMessage(id)}
+                onOpen={openMessage}
               />
             )}
           </section>
 
           {mailbox !== null && opened !== null && opened.kind !== "none" && (
             <section aria-labelledby="message-heading">
-              <h2 id="message-heading">{COPY.messages}</h2>
+              <h2 id="message-heading" ref={messageHeadingRef} tabIndex={-1}>
+                {COPY.messages}
+              </h2>
               <OpenedMessageView
                 opened={opened}
-                onClose={() => session.closeMessage()}
+                onClose={closeMessage}
                 fill={fill}
                 onFill={(code) => void fillInto(code)}
               />

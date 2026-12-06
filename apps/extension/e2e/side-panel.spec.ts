@@ -732,6 +732,29 @@ test.describe("the side panel, in a real Chromium", () => {
     ).toHaveText(`Copy code ${code}`);
   });
 
+  test("opening a message by keyboard moves focus to its heading, and closing returns it to the row", async () => {
+    const { panel } = await stage();
+
+    await expect(panel.locator('[data-testid="panel-host"]')).toContainText(FIXTURE_HOST, {
+      timeout: 20_000,
+    });
+    await createHere(panel);
+    await expect(panel.locator('[data-testid="message-list"]')).toBeVisible({ timeout: 20_000 });
+
+    const read = panel.getByRole("button", { name: "Read" }).first();
+    await read.focus();
+    await panel.keyboard.press("Enter");
+
+    await expect(panel.locator('[data-testid="code-list"]')).toBeVisible();
+    await expect(panel.locator("#panel-message-heading")).toBeFocused();
+
+    await panel.getByRole("button", { name: "Close" }).focus();
+    await panel.keyboard.press("Enter");
+
+    await expect(panel.locator('[data-testid="message-opened"]')).toHaveCount(0);
+    await expect(read).toBeFocused();
+  });
+
   test("puts a code into the real page's React field, and submits nothing", async () => {
     const { page, panel } = await stage();
 
@@ -1104,6 +1127,43 @@ test.describe("the side panel, in a real Chromium", () => {
       // **And the host sentence is unchanged, which is `D10`'s reworded scenario's other half.**
       await expect(panel.locator('[data-testid="panel-host"]')).toContainText(FIXTURE_HOST);
       await expect(panel.locator('[data-testid="panel-host"]')).toContainText(STORED_ADDRESS);
+    });
+
+    test("arrow keys move focus without selecting, and Enter on the focused entry selects it", async () => {
+      await seedTwo();
+
+      const { panel } = await stage();
+
+      await expect(panel.locator('[data-testid="panel-host"]')).toContainText(FIXTURE_HOST, {
+        timeout: 20_000,
+      });
+      await expect(panel.locator(".panel__address")).toHaveText(STORED_ADDRESS);
+
+      const entries = entriesOf(panel);
+      await expect(entries).toHaveCount(2);
+
+      // **Exactly one tab stop, on the checked entry, read as the property a Tab press
+      // obeys** rather than as the attribute React happens to render.
+      const tabStops = () =>
+        entries.evaluateAll((nodes) => nodes.map((node) => (node as HTMLElement).tabIndex));
+      expect(await tabStops()).toEqual([0, -1]);
+
+      await entries.nth(0).focus();
+      await panel.keyboard.press("ArrowDown");
+      await expect(entries.nth(1)).toBeFocused();
+
+      // **The arrow inspected the second mailbox; it did not choose it.** No restore, no
+      // new check, and the tab stop stays where the selection is.
+      await expect(entries.nth(0)).toHaveAttribute("aria-checked", "true");
+      await expect(entries.nth(1)).toHaveAttribute("aria-checked", "false");
+      await expect(panel.locator(".panel__address")).toHaveText(STORED_ADDRESS);
+      expect(await tabStops()).toEqual([0, -1]);
+
+      await panel.keyboard.press("Enter");
+      await expect(panel.locator(".panel__address")).toHaveText(SECOND_ADDRESS);
+      await expect(entries.nth(1)).toHaveAttribute("aria-checked", "true");
+      await expect(entries.nth(0)).toHaveAttribute("aria-checked", "false");
+      expect(await tabStops()).toEqual([-1, 0]);
     });
 
     test("a press changes what the session restored, read over the recorded provider's traffic", async () => {
@@ -2166,6 +2226,26 @@ test.describe("the side panel, in a real Chromium", () => {
 
       // **The positive control for the region lookup above**: the heading *is* in it.
       expect(regionText).toContain(PANEL_COPY.removalHeading);
+    });
+
+    test("keyboard focus lands on the heading, then the outcome sentence, never on the body", async () => {
+      const { panel } = await stageWithTheDeviceRead(true);
+
+      const offer = panel.getByRole("button", { name: PANEL_COPY.removalOffers });
+      await offer.focus();
+      await panel.keyboard.press("Enter");
+
+      // **The offer unmounted.** Focus is on the region heading, and the next Tab is the
+      // destructive confirm — a deliberate press away, not a stray Enter's reach.
+      await expect(panel.locator("#panel-removal-heading")).toBeFocused();
+      await panel.keyboard.press("Tab");
+      await expect(panel.getByRole("button", { name: PANEL_COPY.removalConfirm })).toBeFocused();
+
+      await panel.keyboard.press("Enter");
+      await expect(panel.locator('[data-testid="panel-removal-removed"]')).toBeVisible({
+        timeout: 20_000,
+      });
+      await expect(panel.locator('[data-testid="panel-removal-removed"] p').first()).toBeFocused();
     });
 
     test("removes nothing until the further step is taken, read from the platform's own area", async () => {

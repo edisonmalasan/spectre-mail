@@ -75,7 +75,8 @@
  * @module
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 
 import type { Mailbox } from "@spectre-mail/core";
 import { holdsMailbox } from "@spectre-mail/mailbox";
@@ -353,6 +354,58 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
   const [copies, setCopies] = useState<ReadonlyMap<string, CopyOutcome>>(() => new Map());
 
   /**
+   * Focus receivers and trackers for the transitions that unmount the focused control.
+   *
+   * **Refs, not state**, because a focus move follows a committed render and nothing
+   * re-renders for it. The two `previous*Ref`s start `null` so their effects record the
+   * shape they first see instead of stealing focus for a region that was already in it when
+   * this panel mounted.
+   */
+  const addressHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const inboxHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const panelMessageHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const removalHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const removalOfferRef = useRef<HTMLButtonElement | null>(null);
+  const removalOutcomeRef = useRef<HTMLParagraphElement | null>(null);
+  const openerIdRef = useRef<string | null>(null);
+  const closeInitiatedRef = useRef(false);
+  const previousOpenedKindRef = useRef<string | null>(null);
+  const previousRemovalKindRef = useRef<string | null>(null);
+  const createArrivalFocusRef = useRef(false);
+
+  const openedKindForFocus = ("opened" in state ? state.opened : null)?.kind ?? "none";
+
+  useEffect(() => {
+    const previous = previousOpenedKindRef.current;
+    previousOpenedKindRef.current = openedKindForFocus;
+    if (previous === null) return;
+
+    if (previous === "none" && openedKindForFocus !== "none") {
+      // **The section heading, not the Close control.** It is the one element present in
+      // every opened kind (`opening` and `openFailed` have no message heading of their
+      // own), it announces the region, and Tab from it walks the message's controls in DOM
+      // order. Close is rendered last, so focusing it would skip the codes and links.
+      panelMessageHeadingRef.current?.focus();
+      return;
+    }
+
+    if (previous !== "none" && openedKindForFocus === "none" && closeInitiatedRef.current) {
+      closeInitiatedRef.current = false;
+      const openerId = openerIdRef.current;
+      const opener =
+        openerId === null
+          ? undefined
+          : [...document.querySelectorAll<HTMLElement>("[data-message-id]")].find(
+              (candidate) => candidate.dataset.messageId === openerId,
+            );
+      // **The inbox heading is the named fallback** for a refresh that removed the opener
+      // row while its message was open: it survives every listing shape and names the
+      // section the person is back in.
+      (opener ?? inboxHeadingRef.current)?.focus();
+    }
+  }, [openedKindForFocus]);
+
+  /**
    * ## The removal, as three pieces of state rather than one
    *
    * **`confirming`, `working` and `removed` are separate booleans rather than one enum because they
@@ -503,6 +556,21 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
   }, [associated, chosen, held, hostKey]);
 
   /**
+   * The one entry carrying the group's tab stop: **the checked entry, or the first when
+   * nothing is checked** (beside a page this panel cannot name, `resolution` is `null`).
+   * Arrow keys move focus between entries without moving this stop — see
+   * {@link handleHeldGroupKeyDown} for why selection, and therefore the stop, only follows
+   * a deliberate press.
+   */
+  const heldTabbableIndex =
+    resolution === null
+      ? 0
+      : Math.max(
+          0,
+          held.findIndex((each) => each.id === resolution.mailboxId),
+        );
+
+  /**
    * The mailbox this panel is showing, and the reason it may be nothing at all.
    *
    * **`null` when no host was named is the requirement, not a limitation.** `design.md` D4: only an
@@ -521,6 +589,14 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
 
     return resolution === null ? { kind: "none" } : { kind: "named", mailbox: resolution };
   }, [reading, resolution]);
+
+  useEffect(() => {
+    if (shown.kind !== "named" || !createArrivalFocusRef.current) return;
+    createArrivalFocusRef.current = false;
+    if (document.activeElement === document.body) {
+      addressHeadingRef.current?.focus();
+    }
+  }, [shown.kind]);
 
   /**
    * The whole record for the resolved id, which `resolveForHost` does not carry.
@@ -592,6 +668,44 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
   );
 
   /**
+   * Arrow-key movement inside the held-mailbox radiogroup: **focus moves, selection does
+   * not.** This deliberately departs from the native radio pattern, where an arrow both
+   * moves and checks, because here a check is not inert: `choose` feeds `resolution`, the
+   * record effect restores the chosen mailbox from its provider and the whole view —
+   * address, inbox, opened message — is replaced. An arrow that selected would spend a
+   * provider listing on every step through the group, including entries a person is only
+   * inspecting, and would swap the content under their focus mid-traversal. So arrows and
+   * Home/End inspect, and the native button activation (Enter, Space, click) still reaches
+   * `choose` unchanged and makes the deliberate selection; the tab stop then follows the
+   * newly checked entry.
+   */
+  const handleHeldGroupKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
+    if (
+      event.key !== "ArrowDown" &&
+      event.key !== "ArrowUp" &&
+      event.key !== "Home" &&
+      event.key !== "End"
+    ) {
+      return;
+    }
+
+    const entries = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')];
+    const currentIndex = entries.indexOf(event.target as HTMLElement);
+    if (currentIndex < 0 || entries.length === 0) return;
+
+    event.preventDefault();
+    const nextIndex =
+      event.key === "ArrowDown"
+        ? (currentIndex + 1) % entries.length
+        : event.key === "ArrowUp"
+          ? (currentIndex - 1 + entries.length) % entries.length
+          : event.key === "Home"
+            ? 0
+            : entries.length - 1;
+    entries[nextIndex]?.focus();
+  }, []);
+
+  /**
    * Create a mailbox, **by asking the background context to do it**.
    *
    * **`tasks.md` 5.8 names the reason and it is not the one §4.4 gave for the content script.** A
@@ -605,6 +719,7 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
    * a second write from here would be two records for one mailbox.
    */
   const create = useCallback(async () => {
+    createArrivalFocusRef.current = true;
     setCreating(true);
     setCreateRefusal(null);
 
@@ -626,6 +741,7 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
      * are the provider's own — `create-mailbox.ts` builds them, and a paraphrase written here would
      * be a second sentence that can disagree with the provider about what happened.
      */
+    createArrivalFocusRef.current = false;
     setCreateRefusal(
       answer.kind === "refused"
         ? answer.description
@@ -710,6 +826,35 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
     return held.length === 0 ? { kind: "holdsNothing" } : { kind: "offering" };
   })();
 
+  /**
+   * Where focus lands when a shape change unmounts (or disables) the focused control.
+   *
+   * **The heading for the forward steps, the offer button for the way back, and the
+   * outcome sentence once the removal has happened.** The heading — rendered in every
+   * shape — is the landing for offering→confirmed and confirmed→working, never the
+   * destructive confirm a stray Enter would fire. Keep, and a refused removal, both return
+   * to the offering shape, so both land on its remounted offer button. Completion lands on
+   * the outcome sentence rather than the heading, because that sentence is the one that
+   * answers *"did that work?"*.
+   */
+  useEffect(() => {
+    const previous = previousRemovalKindRef.current;
+    previousRemovalKindRef.current = removal.kind;
+    if (previous === null) return;
+
+    if (previous === "offering" && removal.kind === "confirmed") {
+      removalHeadingRef.current?.focus();
+    } else if (previous === "confirmed" && removal.kind === "offering") {
+      removalOfferRef.current?.focus();
+    } else if (previous === "confirmed" && removal.kind === "working") {
+      removalHeadingRef.current?.focus();
+    } else if (removal.kind === "removed" && (previous === "working" || previous === "confirmed")) {
+      removalOutcomeRef.current?.focus();
+    } else if (previous === "working" && removal.kind === "offering") {
+      removalOfferRef.current?.focus();
+    }
+  }, [removal.kind]);
+
   const copyValue = useCallback(async (token: string, value: string) => {
     setCopies((before) => new Map(before).set(token, "working"));
 
@@ -745,6 +890,19 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
 
     setFill(answer === null ? { kind: "unconfirmed" } : { kind: "answered", answer });
   }, []);
+
+  const openMessage = useCallback(
+    (id: string) => {
+      openerIdRef.current = id;
+      void session.openMessage(id);
+    },
+    [session],
+  );
+
+  const closeMessage = useCallback(() => {
+    closeInitiatedRef.current = true;
+    session.closeMessage();
+  }, [session]);
 
   if (!boot.done) {
     return (
@@ -850,7 +1008,7 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
            * fallback is the id itself, which is the requirement rather than a defensive default: a
            * stored mailbox outlives the build that recorded it.
            */}
-          <h2 id="panel-address-heading">
+          <h2 id="panel-address-heading" ref={addressHeadingRef} tabIndex={-1}>
             {PANEL_COPY.addressHeading(providerDisplayName(providerNames, record.provider))}
           </h2>
           {/**
@@ -949,8 +1107,9 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
             role="radiogroup"
             aria-label={PANEL_COPY.heldGroup}
             data-testid="panel-held"
+            onKeyDown={handleHeldGroupKeyDown}
           >
-            {held.map((each) => (
+            {held.map((each, index) => (
               /**
                * **One target per entry, `aria-checked` on it, and a visible difference besides
                * (D6).** `aria-checked` alone reads as correct to assistive technology and as *which
@@ -965,6 +1124,7 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
                 key={each.id}
                 type="button"
                 role="radio"
+                tabIndex={index === heldTabbableIndex ? 0 : -1}
                 aria-checked={resolution !== null && resolution.mailboxId === each.id}
                 className="control panel__held-choice"
                 onClick={() => choose(each.id)}
@@ -1014,7 +1174,9 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
       {mailbox !== null && state.kind !== "expired" && (
         <>
           <section aria-labelledby="panel-inbox-heading">
-            <h2 id="panel-inbox-heading">{COPY.inbox}</h2>
+            <h2 id="panel-inbox-heading" ref={inboxHeadingRef} tabIndex={-1}>
+              {COPY.inbox}
+            </h2>
             {state.kind === "ready" && state.inbox.kind === "checkFailed" && (
               <p role="alert">
                 {PANEL_COPY.providerFailed(
@@ -1038,7 +1200,7 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
              */}
             <MessageList
               state={state.kind === "ready" ? state.inbox : { kind: "notStarted" }}
-              onOpen={(id) => void session.openMessage(id)}
+              onOpen={openMessage}
               verdictWording={PANEL_VERDICT_WORDING}
             />
           </section>
@@ -1059,10 +1221,12 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
              * itself quietly. This name says what the region is.
              */
             <section aria-labelledby="panel-message-heading" data-testid="panel-message">
-              <h2 id="panel-message-heading">{COPY.messages}</h2>
+              <h2 id="panel-message-heading" ref={panelMessageHeadingRef} tabIndex={-1}>
+                {COPY.messages}
+              </h2>
               <OpenedMessageView
                 opened={opened}
-                onClose={() => session.closeMessage()}
+                onClose={closeMessage}
                 fill={fill}
                 onFill={(code) => void fillInto(code)}
                 clipboard={codeClipboard(copyValue, copies)}
@@ -1111,7 +1275,9 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
        */}
       {removal.kind !== "unknown" && (
         <section aria-labelledby="panel-removal-heading" data-testid={REMOVAL_TESTID[removal.kind]}>
-          <h2 id="panel-removal-heading">{PANEL_COPY.removalHeading}</h2>
+          <h2 id="panel-removal-heading" ref={removalHeadingRef} tabIndex={-1}>
+            {PANEL_COPY.removalHeading}
+          </h2>
 
           {/**
            * **A device holding nothing is told so and offered no removal at all**, rather than a
@@ -1123,6 +1289,7 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
           {removal.kind === "offering" && (
             <button
               type="button"
+              ref={removalOfferRef}
               className="control"
               onClick={() => setConfirming(true)}
               data-testid="panel-removal-offer"
@@ -1171,7 +1338,9 @@ export function Panel({ session, records, primaryProviderName, providerNames }: 
            */}
           {removal.kind === "removed" && (
             <>
-              <p>{PANEL_COPY.removalDone}</p>
+              <p ref={removalOutcomeRef} tabIndex={-1}>
+                {PANEL_COPY.removalDone}
+              </p>
               <p>{PANEL_COPY.removalDoneMeans}</p>
             </>
           )}

@@ -171,6 +171,7 @@ function stubSession(initial: SessionState) {
    */
   return {
     current: () => state,
+    publish,
     subscribe: (listener: (next: SessionState) => void) => {
       listeners.add(listener);
       return () => {
@@ -200,6 +201,7 @@ function stubSession(initial: SessionState) {
     readonly restore: ReturnType<typeof vi.fn>;
     readonly openMessage: ReturnType<typeof vi.fn>;
     readonly closeMessage: ReturnType<typeof vi.fn>;
+    readonly publish: (next: SessionState) => SessionState;
   };
 }
 
@@ -2004,6 +2006,74 @@ describe("the panel names the page beside it", () => {
       // of the two claims was never made.
       expect(PANEL_COPY.heldGroup).not.toBe(PANEL_COPY.heldHeading);
     });
+
+    it("makes exactly the checked entry tabbable, and the first entry when none is checked", async () => {
+      await mount(
+        { host: "signup.example.test" },
+        stubRecords({ held: HELD, association: MAILBOX.id }),
+      );
+
+      // **The precondition is a selection**: MAILBOX is checked, so it is the tab entry
+      // point and OLDER is reachable only by arrow keys or a press.
+      let radios = screen.getAllByRole("radio") as HTMLElement[];
+      expect(radios.map((radio) => radio.getAttribute("aria-checked"))).toEqual(["true", "false"]);
+      expect(radios.map((radio) => radio.tabIndex)).toEqual([0, -1]);
+
+      cleanup();
+      await mount(
+        { hostAnswer: hostContextAnswer(undefined) },
+        stubRecords({ held: HELD, association: MAILBOX.id }),
+      );
+
+      // **No host, no checked entry** — so the first entry carries the group's one tab stop.
+      radios = screen.getAllByRole("radio") as HTMLElement[];
+      expect(radios.map((radio) => radio.getAttribute("aria-checked"))).toEqual(["false", "false"]);
+      expect(radios.map((radio) => radio.tabIndex)).toEqual([0, -1]);
+    });
+
+    it("moves focus with the arrow keys without selecting, and a press still selects", async () => {
+      await mount(
+        { host: "signup.example.test" },
+        stubRecords({ held: HELD, association: MAILBOX.id }),
+      );
+
+      const radios = screen.getAllByRole("radio") as HTMLElement[];
+      const first = radios[0];
+      const second = radios[1];
+      if (first === undefined || second === undefined) {
+        throw new Error("the chooser did not render both entries");
+      }
+
+      first.focus();
+      fireEvent.keyDown(first, { key: "ArrowDown" });
+      expect(document.activeElement).toBe(second);
+
+      // **Arrow movement inspected OLDER; it did not choose it.** Selecting is what restores
+      // that mailbox from the provider, so an arrow must not spend that request — the checked
+      // entry, the tab stop and the showing sentence all stay on MAILBOX.
+      expect(radios.map((radio) => radio.getAttribute("aria-checked"))).toEqual(["true", "false"]);
+      expect(radios.map((radio) => radio.tabIndex)).toEqual([0, -1]);
+      expect(screen.getByText(PANEL_COPY.showingMailbox(MAILBOX.address))).toBeDefined();
+
+      // **The ends of the group wrap, and Home/End land on the first and last entries** —
+      // still without selecting.
+      fireEvent.keyDown(second, { key: "ArrowDown" });
+      expect(document.activeElement).toBe(first);
+      fireEvent.keyDown(first, { key: "ArrowUp" });
+      expect(document.activeElement).toBe(second);
+      fireEvent.keyDown(second, { key: "Home" });
+      expect(document.activeElement).toBe(first);
+      fireEvent.keyDown(first, { key: "End" });
+      expect(document.activeElement).toBe(second);
+      expect(radios.map((radio) => radio.getAttribute("aria-checked"))).toEqual(["true", "false"]);
+
+      // **A press on the arrowed-to entry is the deliberate selection**, and the tab stop
+      // follows the checked entry once it moves.
+      fireEvent.click(second);
+      await waitFor(() => expect(second.getAttribute("aria-checked")).toBe("true"));
+      expect(radios.map((radio) => radio.tabIndex)).toEqual([-1, 0]);
+      expect(screen.getByText(PANEL_COPY.showingMailbox(OLDER.address))).toBeDefined();
+    });
   });
 });
 
@@ -2847,5 +2917,182 @@ describe("removing what this device keeps", () => {
     // **And the refusal did not leave the mailbox off screen**, which is the clause the removed shape's
     // absence above could otherwise have been satisfied by a panel that simply stopped rendering.
     expect(screen.getByTestId("panel-address").textContent).toContain(MAILBOX.address);
+  });
+
+  it("moves focus to the region heading on the offer press, and back to the offer on Keep", async () => {
+    await mount(stubRecords({ held: [MAILBOX] }));
+
+    const offer = await screen.findByTestId("panel-removal-offer");
+    offer.focus();
+    fireEvent.click(offer);
+
+    await screen.findByTestId("panel-removal-confirm");
+    // **The offer button unmounted**, so focus is on the heading that names the region the
+    // person is now deciding in — not on the destructive confirm a stray Enter would fire.
+    expect(document.activeElement).toBe(
+      screen.getByRole("heading", { name: PANEL_COPY.removalHeading }),
+    );
+
+    const keep = screen.getByTestId("panel-removal-keep");
+    keep.focus();
+    fireEvent.click(keep);
+
+    const offerAgain = await screen.findByTestId("panel-removal-offer");
+    expect(document.activeElement).toBe(offerAgain);
+  });
+
+  it("moves focus to the outcome sentence when a confirmed removal completes", async () => {
+    await mount(stubRecords({ held: [MAILBOX] }));
+
+    const offer = await screen.findByTestId("panel-removal-offer");
+    offer.focus();
+    fireEvent.click(offer);
+    const confirm = await screen.findByTestId("panel-removal-confirm");
+    confirm.focus();
+    fireEvent.click(confirm);
+
+    await screen.findByTestId("panel-removal-removed");
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByText(PANEL_COPY.removalDone)),
+    );
+  });
+
+  it("returns focus to the offer when a confirmed removal is refused", async () => {
+    await mount(
+      stubRecords({ held: [MAILBOX], removeFails: "The extension context was invalidated." }),
+    );
+
+    const offer = await screen.findByTestId("panel-removal-offer");
+    offer.focus();
+    fireEvent.click(offer);
+    const confirm = await screen.findByTestId("panel-removal-confirm");
+    confirm.focus();
+    fireEvent.click(confirm);
+
+    await screen.findByRole("alert");
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByTestId("panel-removal-offer")),
+    );
+  });
+});
+
+/**
+ * ## The panel's focus moves, beside its messages and on creation
+ *
+ * **A separate describe rather than a case inside the removal or verdict groups**, because the
+ * claim is neither group's: it is about where focus lands when a message opens and closes, and
+ * when the create control that held it is replaced by the mailbox it asked for.
+ */
+describe("the panel moves focus with its messages", () => {
+  const ORIGINAL_PLATFORM = Object.getOwnPropertyDescriptor(globalThis, "chrome");
+
+  afterEach(() => {
+    if (ORIGINAL_PLATFORM === undefined) {
+      Reflect.deleteProperty(globalThis, "chrome");
+    } else {
+      Object.defineProperty(globalThis, "chrome", ORIGINAL_PLATFORM);
+    }
+    cleanup();
+  });
+
+  const SECOND_LISTED = { ...LISTED, id: "m2", subject: "Second subject" };
+
+  function readyWith(messages: readonly unknown[], opened: unknown): SessionState {
+    return {
+      kind: "ready",
+      mailbox: MAILBOX,
+      inbox: { kind: "checked", listing: { messages, verdicts: new Map() } },
+      opened,
+    } as unknown as SessionState;
+  }
+
+  function renderPanelWithListing(listed: readonly unknown[]) {
+    installPlatform({ host: "signup.example.test" });
+    const session = stubSession(readyWith(listed, null));
+    vi.mocked(session.openMessage).mockImplementation(async (id: string) => {
+      session.publish(readyWith(listed, { kind: "opened", message: { ...OPENED, id } }));
+    });
+    vi.mocked(session.closeMessage).mockImplementation(async () => {
+      session.publish(readyWith(listed, null));
+    });
+    render(
+      <Panel
+        session={session}
+        records={stubRecords({ held: [MAILBOX], association: MAILBOX.id })}
+        primaryProviderName="Mail.tm"
+        providerNames={PROVIDER_NAMES}
+      />,
+    );
+    return session;
+  }
+
+  it("moves focus into the opened message on open, and back to its row on close", async () => {
+    renderPanelWithListing([LISTED, SECOND_LISTED]);
+
+    const rows = await screen.findAllByRole("button", { name: "Read" });
+    const opener = rows[1];
+    if (opener === undefined) throw new Error("the second row did not render");
+    opener.focus();
+    fireEvent.click(opener);
+
+    await screen.findByTestId("message-opened");
+    expect(document.activeElement).toBe(document.getElementById("panel-message-heading"));
+
+    const close = screen.getByRole("button", { name: "Close" });
+    close.focus();
+    fireEvent.click(close);
+
+    await waitFor(() => expect(screen.queryByTestId("message-opened")).toBeNull());
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it("falls back to the inbox heading on close when the opener row has gone", async () => {
+    const session = renderPanelWithListing([LISTED]);
+
+    const opener = await screen.findByRole("button", { name: "Read" });
+    opener.focus();
+    fireEvent.click(opener);
+    await screen.findByTestId("message-opened");
+
+    session.publish(readyWith([], { kind: "opened", message: OPENED }));
+    vi.mocked(session.closeMessage).mockImplementation(async () => {
+      session.publish(readyWith([], null));
+    });
+
+    const close = screen.getByRole("button", { name: "Close" });
+    close.focus();
+    fireEvent.click(close);
+
+    await waitFor(() => expect(screen.queryByTestId("message-opened")).toBeNull());
+    expect(document.activeElement).toBe(document.getElementById("panel-inbox-heading"));
+  });
+
+  it("lands focus on the address heading when creation replaces the create control", async () => {
+    installPlatform({
+      host: "signup.example.test",
+      createAnswer: { kind: "created", address: NEWEST.address, mailboxId: NEWEST.id },
+    });
+    render(
+      <Panel
+        session={stubSession({
+          kind: "ready",
+          mailbox: MAILBOX,
+          inbox: { kind: "notStarted" },
+          opened: null,
+        } as unknown as SessionState)}
+        records={stubRecords({ held: [], heldAfter: [NEWEST] })}
+        primaryProviderName="Mail.tm"
+        providerNames={PROVIDER_NAMES}
+      />,
+    );
+
+    const create = await screen.findByRole("button", { name: PANEL_COPY.createForHost });
+    create.focus();
+    fireEvent.click(create);
+
+    await waitFor(() =>
+      expect(screen.getByTestId("panel-address").textContent).toContain(NEWEST.address),
+    );
+    expect(document.activeElement).toBe(document.getElementById("panel-address-heading"));
   });
 });
