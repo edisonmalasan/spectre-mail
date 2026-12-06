@@ -7,7 +7,7 @@
  * reference geometry, not design tokens. The browser tier sweeps the five
  * tokenised categories and would fail if any of them became a literal.
  * The layout is written here, not in the token layer: full-width dark and light
- * bands, a centred dashed panel, a four-pill action strip, and a dark-headed inbox.
+ * bands, a centred panel, a four-button action strip, and a dark-headed inbox.
  *
  * Motion keeps the three entrances the product already declared (address, inbox
  * row, code) and the reduced-motion stop. Focus keeps the declared ring.
@@ -95,8 +95,8 @@ button {
 .app-header__pill {
   padding: var(--space-1) var(--space-3);
   border: var(--width-hairline) solid var(--ink-on-console);
-  border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
   font-size: var(--type-xs);
   opacity: 0.85;
 }
@@ -132,15 +132,17 @@ button {
 .hero__panel {
   max-width: 35rem;
   margin-inline: auto;
-  /* The reference's dashed panel is 169px tall; these steps land within a few
-     pixels of it while keeping the heading and field centred. */
+  /* The reference's panel is 169px tall; these steps land within a few
+     pixels of it while keeping the heading and field centred. The edge is the
+     declared 1px hairline in solid form (DESIGN.md Semantic Thickness: 2px is
+     reserved for the focus ring and the verification rule) — UI audit D6(b). */
   padding: var(--space-5) var(--space-4);
-  border: var(--width-focus) dashed var(--line-strong);
+  border: var(--width-hairline) solid var(--line-strong);
   border-radius: var(--radius-lg);
 }
 .hero__title {
   margin: 0 0 var(--space-5);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--type-xl);
   font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
@@ -151,7 +153,7 @@ button {
   max-width: var(--measure-prose);
   margin: var(--space-5) auto 0;
   color: var(--ink-on-console);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--type-sm);
   line-height: var(--leading-relaxed);
   text-align: center;
@@ -161,9 +163,9 @@ button {
   margin: 0 auto;
   padding: var(--space-3) var(--space-5);
   background-color: var(--surface-raised);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   color: var(--ink-primary);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--type-lg);
   text-align: center;
 }
@@ -190,7 +192,7 @@ button {
   margin-inline: auto;
   padding: var(--space-2) var(--space-3);
   background-color: var(--surface-raised);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   color: var(--ink-primary);
 }
 .address-region {
@@ -225,7 +227,7 @@ button {
   inline-size: var(--space-7);
   block-size: var(--space-7);
   padding: var(--space-2);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
 }
 .address__copy svg {
   width: 100%;
@@ -311,7 +313,7 @@ button {
   max-width: var(--measure-prose);
   margin-inline: auto;
   padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   background-color: var(--surface-console);
   color: var(--ink-on-console);
   font-size: var(--type-sm);
@@ -358,10 +360,10 @@ button {
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
   border: var(--width-hairline) solid var(--line-subtle);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   background-color: var(--surface-sunken);
   color: var(--ink-primary);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--type-base);
   cursor: pointer;
 }
@@ -423,11 +425,11 @@ button {
   grid-template-columns: 1fr 1fr auto;
   gap: var(--space-3);
   /* The reference's dark column bar is 54px; space-4 top and bottom reaches it
-     with the mono label's line box. */
+     with the label's line box. */
   padding: var(--space-4);
   background-color: var(--surface-console);
   color: var(--ink-on-console);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--type-xs);
   font-weight: var(--weight-bold);
 }
@@ -517,14 +519,14 @@ button {
 .inbox-empty__title {
   margin: var(--space-5) 0 var(--space-2);
   color: var(--ink-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--type-xl);
   text-align: center;
 }
 .inbox-empty__hint {
   margin: 0;
   color: var(--ink-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--type-base);
   text-align: center;
 }
@@ -798,30 +800,29 @@ button {
 
 /* ── Responsive ────────────────────────────────────────────────────────────────── */
 
+/*
+ * The one breakpoint (DESIGN.md One Breakpoint Rule; UI audit D6(b)): at or below
+ * 34rem the multi-column grids collapse to fewer columns and nothing else changes —
+ * no element is hidden and the type scale does not shrink. The header therefore
+ * stacks its three columns into one centred column and its pill sides wrap within
+ * the viewport, instead of dropping pills; the inbox column bar stacks its three
+ * names instead of hiding them behind a single collapsed label.
+ */
 @media (max-width: 34rem) {
   .app-header {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr;
+    justify-items: center;
   }
-  .app-header__side:first-child {
-    display: none;
-  }
-  /* At 360px even the right-hand second pill overflows the viewport. It is the
-     least important of the four facts, so it is the one dropped; the brand and the
-     Disposable fact remain. */
-  .app-header__side--end .app-header__pill:last-child {
-    display: none;
+  .app-header__side {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-inline-size: 100%;
   }
   .hero {
     padding: var(--space-5) var(--space-4);
   }
   .hero__panel {
     padding: var(--space-5) var(--space-3);
-  }
-  .hero__title {
-    font-size: var(--type-base);
-  }
-  .hero__lede {
-    font-size: var(--type-xs);
   }
   .toolbar {
     padding: var(--space-4);
@@ -834,14 +835,6 @@ button {
   }
   .inbox-table-head {
     grid-template-columns: 1fr;
-  }
-  .inbox-table-head span {
-    display: none;
-  }
-  /* The reference collapses to one "INBOX" label at this width; the desktop
-     column names are hidden above, so this is the only cell left showing. */
-  .inbox-table-head::after {
-    content: "INBOX";
   }
 }
 
@@ -857,8 +850,16 @@ button {
   margin: 0;
   padding: 0;
 }
+/*
+ * A row carrying a verification, marked by rule rather than tint (DESIGN.md
+ * "The Inbox Row" and Semantic Thickness; UI audit D6(b)): a 2px accent rule on
+ * the leading edge — one of the two semantic 2px roles, carried by the declared
+ * `--width-focus` step — over a transparent fill. The verdict words in the row
+ * keep carrying the meaning; the rule only agrees with them.
+ */
 .inbox-row--carries {
-  background-color: var(--surface-accent);
+  border-inline-start: var(--width-focus) solid var(--accent);
+  background-color: transparent;
 }
 .mono {
   font-family: var(--font-mono);

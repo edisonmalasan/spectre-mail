@@ -465,11 +465,13 @@ body {
 /*
  * The one claim this product cannot verify, reported in the address region rather than
  * implied by a successful create. It uses `.message__from`'s existing pair — `--type-xs`
- * on `--ink-muted` — so it introduces no token and no contrast pair; monospace is the
- * layer's voice for technical metadata, and a truth claim about delivery is one.
+ * on `--ink-muted` — so it introduces no token and no contrast pair. The face is the
+ * sans label face (UI audit D6(b)): DESIGN.md's Mono Means Data Rule reserves
+ * monospace for a value a person may copy, compare or retype, and this line is a
+ * sentence the product wrote about itself, not such a value.
  */
 .popup__truth {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--type-xs);
   color: var(--ink-muted);
 }
