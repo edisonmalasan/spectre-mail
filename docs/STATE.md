@@ -24,13 +24,17 @@ Done); the main kit's global routing is unchanged by this project.
 - An earlier same-day setup had edited the main kit's global routing instead;
   the user restored the main kit. Verified read-only: no Tinsel in the main
   kit's local files, and this setup made no edits there.
+- Audited the UI on Emil Kowalski criteria across website, popup/panel and the
+  in-page control (`docs/UI-AUDIT.md`); advisor ruled on nine decisions, fix
+  order and direction recorded there and in `docs/DECISIONS.md`.
 
 ## Next
 
 1. Commit the `.agent-kit` project settings and the `AGENTS.md` routing edit,
    which are currently uncommitted, once approved.
-2. Finish the coordinating parent task; `docs/PLAN.md` task 6 remains open.
-3. Have a person accept the built website and extension.
+2. Schedule the UI fix stages in audit order (press feedback first).
+3. Finish the coordinating parent task; `docs/PLAN.md` task 6 remains open.
+4. Have a person accept the built website and extension.
 
 ## Blockers
 
