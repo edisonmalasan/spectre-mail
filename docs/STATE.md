@@ -55,13 +55,17 @@ Done); the main kit's global routing is unchanged by this project.
   headings use declared type steps, and failure copy on the console band uses
   the new declared `ink-danger-on-console` pair (6.88:1 both schemes; the old
   ink measured 2.16:1 in light).
+- Fix stage 7 (audit D9) merged in PR #283: the panel removal confirm carries
+  the registered danger pair and sits after Keep with token separation; the
+  no-fifth-hook constraint is lifted for that one control. Website Delete is
+  single-step by documented design and was left as-is.
 
 ## Next
 
 1. Commit the `.agent-kit` project settings and the `AGENTS.md` routing edit,
    which are currently uncommitted, once approved.
-2. Schedule UI fix stage 7 in audit order (destructive-confirm
-   differentiation, ruling D9), then picker restructure and the D6 restyle.
+2. Schedule UI fix stage 8 in audit order (domain picker inline restructure
+   D4, then the D6 restyle-back to DESIGN.md as its own staged change).
 3. Finish the coordinating parent task; `docs/PLAN.md` task 6 remains open.
 4. Have a person accept the built website and extension.
 
