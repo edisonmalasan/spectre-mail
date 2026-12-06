@@ -810,9 +810,9 @@ const SURFACES: readonly Surface[] = [
       // mail and its address gained a `<wbr>`. **A line number is a claim about a file, and any edit
       // above it falsifies the claim** — which is why this array and `docs/BRANDING.md`'s table are
       // both re-read here rather than adjusted from memory.
-      { file: "apps/extension/src/Popup.tsx", at: "435", form: "jsx-reference" },
-      { file: "apps/extension/src/Popup.tsx", at: "447", form: "jsx-reference" },
-      { file: "apps/extension/src/Popup.tsx", at: "455", form: "jsx-reference" },
+      { file: "apps/extension/src/Popup.tsx", at: "509", form: "jsx-reference" },
+      { file: "apps/extension/src/Popup.tsx", at: "521", form: "jsx-reference" },
+      { file: "apps/extension/src/Popup.tsx", at: "529", form: "jsx-reference" },
     ],
   },
   {
@@ -831,7 +831,7 @@ const SURFACES: readonly Surface[] = [
       // live in **two** places, this array and `docs/BRANDING.md`'s own table, so a change to one
       // does not change the other. **Two copies of a claim is one copy too many**, and the copy
       // that fails is the one that asserts.
-      at: [752, 765, 830],
+      at: [910, 923, 988],
     },
   },
   {

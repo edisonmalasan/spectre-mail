@@ -493,6 +493,29 @@ test.describe("the popup's hierarchy", () => {
     }
   });
 
+  test("opening a message by keyboard moves focus to its heading, and closing returns it to the row", async () => {
+    const page = await openPopup();
+
+    await page.getByRole("button", { name: "Create an address" }).click();
+    await expect(page.locator(".popup__address")).toHaveText(/@/);
+
+    await page.getByRole("button", { name: "Check for mail" }).click();
+    await expect(page.locator('[data-testid="message-list"]')).toBeVisible({ timeout: 20_000 });
+
+    const read = page.getByRole("button", { name: "Read" }).first();
+    await read.focus();
+    await page.keyboard.press("Enter");
+
+    await expect(page.locator('[data-testid="message-opened"]')).toBeVisible();
+    await expect(page.locator("#message-heading")).toBeFocused();
+
+    await page.getByRole("button", { name: "Close" }).focus();
+    await page.keyboard.press("Enter");
+
+    await expect(page.locator('[data-testid="message-opened"]')).toHaveCount(0);
+    await expect(read).toBeFocused();
+  });
+
   test("makes the address the largest datum, and breaks it after the @ when it cannot fit", async () => {
     // **The Guerrilla path, because it is the only address this tier serves that is long
     // enough to wrap.** Mail.tm's recorded address fits on one line at this step, so a

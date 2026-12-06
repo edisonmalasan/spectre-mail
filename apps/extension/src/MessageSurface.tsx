@@ -268,6 +268,7 @@ export function MessageList({
             <button
               type="button"
               className="control"
+              data-message-id={message.id}
               onClick={() => {
                 onOpen(message.id);
               }}

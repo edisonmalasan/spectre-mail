@@ -258,6 +258,73 @@ describe("the popup", () => {
     await waitFor(() => expect(session.open).toHaveBeenCalledWith(first));
   });
 
+  it("lands focus on the address heading when a chosen domain creates the mailbox", async () => {
+    const first: Domain = {
+      id: "d1",
+      name: "example.test",
+      provider: "mailtm",
+      active: true,
+      expiresAt: null,
+      provenance: UNREPORTED_DOMAIN_PROVENANCE,
+    };
+    const second: Domain = { ...first, id: "d2", name: "second.test" };
+    const session = stubSession({ kind: "idle", opened: null } as unknown as SessionState);
+    (session.providers as unknown as {
+      id: string;
+      listDomains: () => Promise<Domain[]>;
+    }) = [{ id: "mailtm", listDomains: async () => [first, second] }] as never;
+
+    render(
+      <Popup
+        session={session}
+        storage={storageReading(null)}
+        primaryProviderName="Mail.tm"
+        providerNames={PROVIDER_NAMES}
+        requestBackgroundAlarm={armingAlarm()}
+      />,
+    );
+
+    const toggle = await screen.findByRole("button", { name: "Choose a domain" });
+    toggle.focus();
+    fireEvent.click(toggle);
+    const group = await screen.findByRole("group", { name: POPUP_COPY.chooseDomain });
+    const row = within(group).getByRole("button", { name: "@example.test" });
+    row.focus();
+    expect(document.activeElement).toBe(row);
+
+    fireEvent.click(row);
+
+    await waitFor(() => expect(session.open).toHaveBeenCalledWith(first));
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Create an address" })).toBeNull(),
+    );
+    // **The create section, its toggle and the row all unmount when the mailbox lands**, so
+    // the only deliberate landing is the new address section's heading.
+    expect(screen.queryByRole("group", { name: POPUP_COPY.chooseDomain })).toBeNull();
+    expect(document.activeElement).toBe(document.getElementById("address-heading"));
+  });
+
+  it("lands focus on the address heading when the create action itself delivers a mailbox", async () => {
+    const session = stubSession({ kind: "idle", opened: null } as unknown as SessionState);
+    const storage = storageReading(null);
+    render(
+      <Popup
+        session={session}
+        storage={storage}
+        primaryProviderName="Mail.tm"
+        providerNames={PROVIDER_NAMES}
+        requestBackgroundAlarm={armingAlarm()}
+      />,
+    );
+
+    const create = await screen.findByRole("button", { name: "Create an address" });
+    create.focus();
+    fireEvent.click(create);
+
+    await waitFor(() => expect(storage.addMailbox).toHaveBeenCalledWith(MAILBOX));
+    expect(document.activeElement).toBe(document.getElementById("address-heading"));
+  });
+
   it("adopts a stored mailbox instead of offering to create one", async () => {
     const session = stubSession({ kind: "idle", opened: null } as unknown as SessionState);
     render(
@@ -606,6 +673,39 @@ describe("the popup's Change path", () => {
     fireEvent.click(within(group).getByRole("button", { name: "@second.test" }));
 
     await waitFor(() => expect(session.replace).toHaveBeenCalledWith(second));
+  });
+
+  it("returns focus to the Change toggle when a chosen domain collapses the list", async () => {
+    const session = stubSession(readyState(MAILBOX, { kind: "none" }));
+    const { second } = twoDomains(session);
+
+    render(
+      <Popup
+        session={session}
+        storage={storageReading(MAILBOX)}
+        primaryProviderName="Mail.tm"
+        providerNames={PROVIDER_NAMES}
+        requestBackgroundAlarm={armingAlarm()}
+      />,
+    );
+
+    const toggle = await screen.findByRole("button", { name: POPUP_COPY.change });
+    toggle.focus();
+    const group = await openChangeList();
+    await waitFor(() =>
+      expect(within(group).queryByRole("button", { name: "@second.test" })).not.toBeNull(),
+    );
+    const row = within(group).getByRole("button", { name: "@second.test" });
+    row.focus();
+    expect(document.activeElement).toBe(row);
+
+    fireEvent.click(row);
+
+    await waitFor(() => expect(session.replace).toHaveBeenCalledWith(second));
+    await waitFor(() =>
+      expect(screen.queryByRole("group", { name: POPUP_COPY.change })).toBeNull(),
+    );
+    expect(document.activeElement).toBe(toggle);
   });
 
   it("coalesces two presses into one replacement while the first is outstanding", async () => {
@@ -1239,5 +1339,73 @@ describe("the popup's delivery controls", () => {
 
     expect(listing.compareDocumentPosition(report) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
     expect(report.closest("section")?.nextElementSibling).toBeNull();
+  });
+
+  /** A ready state carrying exactly this listing and opened value. */
+  function readyWith(messages: readonly unknown[], opened: unknown): SessionState {
+    return {
+      kind: "ready",
+      mailbox: MAILBOX,
+      inbox: { kind: "checked", listing: { messages, verdicts: new Map() } },
+      opened,
+    } as unknown as SessionState;
+  }
+
+  const SECOND_LISTED = { ...LISTED, id: "m2", subject: "Second subject" };
+
+  it("moves focus into the opened message on open, and back to its row on close", async () => {
+    const listed = [LISTED, SECOND_LISTED];
+    const session = renderWithOpened({ kind: "none" }, listed);
+    vi.mocked(session.openMessage).mockImplementation(async (id: string) => {
+      return session.publish(
+        readyWith(listed, { kind: "opened", message: { ...OPENED, id } }),
+      ) as never;
+    });
+    vi.mocked(session.closeMessage).mockImplementation(async () => {
+      session.publish(readyWith(listed, { kind: "none" }));
+    });
+
+    const rows = await screen.findAllByRole("button", { name: "Read" });
+    const opener = rows[1];
+    if (opener === undefined) throw new Error("the second row did not render");
+    opener.focus();
+    fireEvent.click(opener);
+
+    await screen.findByTestId("message-opened");
+    expect(document.activeElement).toBe(document.getElementById("message-heading"));
+
+    const close = screen.getByRole("button", { name: "Close" });
+    close.focus();
+    fireEvent.click(close);
+
+    await waitFor(() => expect(screen.queryByTestId("message-opened")).toBeNull());
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it("falls back to the inbox heading on close when the opener row has gone", async () => {
+    const listed = [LISTED];
+    const session = renderWithOpened({ kind: "none" }, listed);
+    vi.mocked(session.openMessage).mockImplementation(async () => {
+      return session.publish(readyWith(listed, { kind: "opened", message: OPENED })) as never;
+    });
+    vi.mocked(session.closeMessage).mockImplementation(async () => {
+      session.publish(readyWith([], { kind: "none" }));
+    });
+
+    const opener = await screen.findByRole("button", { name: "Read" });
+    opener.focus();
+    fireEvent.click(opener);
+    await screen.findByTestId("message-opened");
+
+    // **The refresh that takes the row away while its message is still open**, which is the
+    // case the opener restore cannot honour.
+    session.publish(readyWith([], { kind: "opened", message: OPENED }));
+
+    const close = screen.getByRole("button", { name: "Close" });
+    close.focus();
+    fireEvent.click(close);
+
+    await waitFor(() => expect(screen.queryByTestId("message-opened")).toBeNull());
+    expect(document.activeElement).toBe(document.getElementById("inbox-heading"));
   });
 });
