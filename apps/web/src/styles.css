@@ -123,7 +123,7 @@ button {
 .hero {
   max-width: none;
   margin-inline: 0;
-  /* The reference's band is 310px; these steps put the dashed panel at its
+  /* The reference's band is 310px; these steps put the panel at its
      measured y and leave three lines of lede below it. */
   padding: var(--space-5) var(--space-5);
   background-color: var(--surface-console);
