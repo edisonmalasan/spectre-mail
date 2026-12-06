@@ -42,3 +42,11 @@ Context: The user asked to remove `design-taste-frontend`, `industrial-brutalist
 Decision: The four taste skills were removed from the project's `.agents/skills` with `npx skills remove`, and exactly six skills were installed at project scope: `emil-design-eng` (Design Engineering), `animate`, `choreograph`, `apple-design`, `gestures` and `mobile-native`. The other fifteen skills in that repository were not installed.
 Consequences: The taste-skill set is no longer available in this project; `emil-design-eng` is the main design-engineering skill. At install time the CLI reported Snyk medium-risk warnings for `animate` and `emil-design-eng` and low risk for the rest.
 What would change it: A user request to add other skills from that repository or restore a removed one.
+
+## 2026-12-06 Routing is project-level in .agent-kit
+
+Kind: Locked by user
+Context: The previous entry's global rewrite was the wrong scope: it edited the main kit repo's `local/` files and re-ran the installer, changing global routing for every project. The user restored the main kit and asked for setup again at project level only, with no mistakes this time.
+Decision: SpectreMail routing lives in this repo: `AGENTS.md` is the authoritative override and `.agent-kit/local/MODELS.md` plus `.agent-kit/local/routing.json` mirror it — every layer (advisor, lead, implementation, bulk, researcher, auditor, verifier, designer and image) on `opencode/tinsel-alpha-free`, variant `max`, passed explicitly on delegation. The main kit at `~/Desktop/Agent-kit` is read-only for this setup: no edits to its `local/` files, no installer run for project routing.
+Consequences: The earlier global-routing sentence in the Tinsel Alpha entry above is superseded by this entry; other projects keep their own global routing. Already-running threads keep old habits until told.
+What would change it: A user request to move routing back to global, via setup.

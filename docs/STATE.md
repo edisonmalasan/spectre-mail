@@ -1,35 +1,34 @@
 # State
 
-Updated: 2026-12-06 · Branch: main · Last commit: `59d7489`
+Updated: 2026-12-06 · Branch: main · Last commit: `244ed02` Merge pull request #275 from edisonmalasan/chore/interface-skills-and-routing
 
 ## Now
 
 Agent-kit workflow: instructions in `AGENTS.md`, behaviour in `docs/SPEC.md`,
 provider measurements in `docs/PROVIDERS.md`, privacy facts in `docs/PRIVACY.md`,
 design decisions in `DESIGN.md` and `docs/DESIGN_SYSTEM.md`, milestone outcomes
-in `docs/HISTORY.md`. Interface skills were swapped this session (see Done).
+in `docs/HISTORY.md`. Project model routing lives in `.agent-kit/local/` (see
+Done); the main kit's global routing is unchanged by this project.
 
 ## Done this session
 
-- Set Tinsel Alpha for every role: Agent-kit `local/MODELS.md` and
-  `local/routing.json` now route advisor, lead, implementation, bulk,
-  researcher, auditor, designer and image to `opencode/tinsel-alpha-free`,
-  variant `max`; installer run applied (2 changes), both validators ok.
-  SpectreMail `AGENTS.md` project override updated to the same model.
-- Removed the four project taste skills (`design-taste-frontend`,
-  `industrial-brutalist-ui`, `minimalist-ui`, `full-output-enforcement`) with
-  the skills CLI; `skills-lock.json` updated to match.
-- Installed the six screenshot interface skills from `emilkowalski/skills` at
-  project scope: `emil-design-eng`, `animate`, `choreograph`, `apple-design`,
-  `gestures`, `mobile-native`. Verified: skills list is exactly those six and
-  no tracked file outside `.agents/skills` references the removed ids.
-- Rewrote this file from scratch; the retired-tooling guard passes again (the
-  previous local state refresh had reintroduced the retired name).
+- Merged PR #275: removed the four taste skills and the stale `.agents` marker
+  file, installed the six `emilkowalski/skills` interface skills at project
+  scope (`emil-design-eng`, `animate`, `choreograph`, `apple-design`,
+  `gestures`, `mobile-native`), and saved state. CI green on all three jobs.
+- Set Tinsel Alpha for every layer at project level only: `.agent-kit/local/MODELS.md`
+  and `.agent-kit/local/routing.json` route advisor, lead, implementation, bulk,
+  researcher, auditor, verifier, designer and image to
+  `opencode/tinsel-alpha-free`, variant `max`; `AGENTS.md` is the authoritative
+  override pointing at them. Validated against the kit schema by explicit path.
+- An earlier same-day setup had edited the main kit's global routing instead;
+  the user restored the main kit. Verified read-only: no Tinsel in the main
+  kit's local files, and this setup made no edits there.
 
 ## Next
 
-1. Commit the skills change, lockfile and `AGENTS.md` routing edit, which are
-   currently uncommitted, once approved.
+1. Commit the `.agent-kit` project settings and the `AGENTS.md` routing edit,
+   which are currently uncommitted, once approved.
 2. Finish the coordinating parent task; `docs/PLAN.md` task 6 remains open.
 3. Have a person accept the built website and extension.
 
@@ -48,4 +47,4 @@ in `docs/HISTORY.md`. Interface skills were swapped this session (see Done).
 
 ## Related threads
 
-- Setup change 2026-12-06 (this session); PR #274 merged the retired-tooling removal.
+- PR #275 merged the interface-skills swap; PR #274 merged the retired-tooling removal.
